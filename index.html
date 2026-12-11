@@ -95,6 +95,34 @@ input[type=text]{width:100%;padding:12px 14px;font-size:16px;border:1px solid va
 #aiView .ex b.t{display:block;font-size:12px;margin-bottom:2px}
 #aiView .row a{padding:11px 16px;border-radius:12px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:15px;background:var(--card)}
 #aiView .note2{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.mtabs{flex-wrap:wrap}.mt{min-width:46%}
+#emView textarea,#emView input[type=number]{width:100%;padding:12px;font-size:15px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font-family:inherit}
+#emView textarea{min-height:150px}
+#emView .card{padding:14px}
+#emView h2{font-size:16px;margin:0 0 10px}
+#emView .btn{padding:11px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}
+#emView .btn.p{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+#emView .sm{padding:7px 10px;font-size:13px}
+#emView .snip{font-size:12.5px;color:var(--muted);margin-top:4px;word-break:break-word}
+#emView .bg{font-size:11.5px;padding:2px 8px;border-radius:10px;border:1px solid var(--line);color:var(--muted);margin-left:6px;white-space:nowrap}
+#emView .bg.g{color:var(--ok);border-color:var(--ok)}
+#emView .bg.o{color:#e08a1e;border-color:#e08a1e}
+#emView .help{font-size:13px;line-height:1.6}
+#emView .help li{margin-bottom:4px}
+#tgView select,#tgView input,#tgView textarea{width:100%;padding:10px;font-size:15px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-family:inherit;margin:0}
+#tgView textarea{min-height:60px}
+#tgView .tabs{flex-wrap:wrap}#tgView .tab{min-width:30%}
+#tgView .tgg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#tgView .tgf label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:2px}
+#tgView .full{grid-column:1/-1}
+#tgView .tgd{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin-top:10px;font-size:13px}
+#tgView .tgd label{display:flex;gap:6px;align-items:center}
+#tgView .tgd input{width:auto}
+#tgView .bd{font-size:11.5px;padding:2px 8px;border-radius:10px;border:1px solid var(--line);color:var(--muted);margin:6px 6px 0 0;display:inline-block}
+#tgView .bd.r{color:#e5484d;border-color:#e5484d}#tgView .bd.o{color:#e08a1e;border-color:#e08a1e}#tgView .bd.g{color:var(--ok);border-color:var(--ok)}
+#tgView .btn{padding:11px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}
+#tgView .btn.p{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+#tgView .btn.sm{padding:8px 12px;font-size:13px}
 </style>
 </head>
 <body>
@@ -107,7 +135,7 @@ input[type=text]{width:100%;padding:12px 14px;font-size:16px;border:1px solid va
 <div class="stat"><b id="sLeft">0</b><span>Professors</span></div>
 <div class="stat"><b id="sReply">0</b><span>Replies</span></div>
 </div>
-<div class="mtabs"><button class="mt active" data-v="uni">🎓 Universities</button><button class="mt" data-v="prof">👨‍🏫 Professors</button><button class="mt" data-v="ai">🔍 AI Check</button></div>
+<div class="mtabs"><button class="mt active" data-v="uni">🎓 Universities</button><button class="mt" data-v="prof">👨‍🏫 Professors</button><button class="mt" data-v="ai">🔍 AI Check</button><button class="mt" data-v="tg">🎯 Target 2027</button><button class="mt" data-v="em">📧 Email</button></div>
 <input type="text" id="search" placeholder="🔍 Search university or professor...">
 <div id="uniView">
 <select id="cityFilter"></select>
@@ -201,6 +229,58 @@ input[type=text]{width:100%;padding:12px 14px;font-size:16px;border:1px solid va
 </div>
 
 </div>
+<div id="emView" style="display:none">
+<div class="card" id="emConn">
+<h2>📧 Gmail connect</h2>
+<input type="text" id="emCid" placeholder="Google OAuth Client ID (....apps.googleusercontent.com)">
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="emBtn">Connect Gmail</button></div>
+<div class="md" id="emSt" style="margin-top:8px;font-size:13px;color:var(--muted)"></div>
+<details style="margin-top:10px"><summary style="cursor:pointer">Setup kaise karein (aik baar, 5 min)</summary>
+<ol class="help">
+<li><b>console.cloud.google.com</b> par jayein, naya project banayein.</li>
+<li><b>APIs &amp; Services → Library</b> mein <b>Gmail API</b> dhoondein aur <b>Enable</b> karein.</li>
+<li><b>OAuth consent screen</b>: User type <b>External</b>, app ka naam likhein, aur <b>Test users</b> mein apni Gmail add karein.</li>
+<li><b>Credentials → Create credentials → OAuth client ID → Web application</b>. <b>Authorized JavaScript origins</b> mein <code>https://akmal5612.github.io</code> daalein, Create karein.</li>
+<li>Jo <b>Client ID</b> mile wo upar paste karke <b>Connect Gmail</b> dabayein. "Google hasn’t verified this app" aaye to <b>Advanced → Continue</b> karein (ye aap ka apna app hai).</li>
+</ol>
+<div class="md" style="font-size:12.5px">Aap ka email data sirf aap ke browser mein aata hai. Firebase ya kahin aur save nahi hota. Permissions: email padhna aur follow-up bhejna.</div>
+</details>
+</div>
+<div id="emMain" style="display:none">
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="emMe" style="font-size:14px;word-break:break-all"></b><button class="btn sm" id="emOut">Disconnect</button></div>
+<div style="display:flex;gap:8px;margin-top:10px"><input type="text" id="emQ" placeholder="Gmail search (default: in:sent)" style="margin:0"><button class="btn p" id="emGo">Load</button></div>
+<div class="md" style="font-size:12px;color:var(--muted);margin-top:6px">Misal: <code>in:sent to:edu.cn</code> ya <code>in:sent after:2026/10/01</code>. Latest 40 conversations aati hain.</div>
+</div>
+<div class="tabs"><button class="tab et active" data-e="sent">📤 Sent</button><button class="tab et" data-e="rep">📥 Replies</button><button class="tab et" data-e="fu">⏰ Follow-up</button></div>
+<div id="emFu" style="display:none">
+<div class="card">
+<h2>Follow-up message</h2>
+<textarea id="emTpl"></textarea>
+<div class="md" style="font-size:12px;color:var(--muted);margin:6px 0">Placeholders: <code>{name}</code> (professor ka naam) aur <code>{subject}</code> (pichli email ka subject).</div>
+<div style="display:flex;align-items:center;gap:8px"><span style="font-size:14px">Reply na aaye to follow-up</span><input type="number" id="emDays" min="1" max="60" style="width:70px;margin:0"><span style="font-size:14px">din baad</span></div>
+</div>
+</div>
+<div id="emList"></div>
+</div>
+</div>
+<div id="tgView" style="display:none">
+<div class="card">
+<h2 style="font-size:16px;margin:0 0 10px">🎯 Target Universities: 2027 Application</h2>
+<div style="display:flex;gap:8px"><select id="tgSel"></select><button class="btn p" id="tgAdd" style="white-space:nowrap">+ Add</button></div>
+<div class="md" style="font-size:12px;color:var(--muted);margin-top:6px">List mein se university chunein. Naya naam chahiye to pehle Universities tab mein add karein. Wahan har university ke saath 🎯 button bhi hai.</div>
+</div>
+<div class="tabs">
+<button class="tab tgc active" data-s="all">All</button>
+<button class="tab tgc" data-s="Planned">Planned</button>
+<button class="tab tgc" data-s="Preparing">Preparing</button>
+<button class="tab tgc" data-s="Applied">Applied</button>
+<button class="tab tgc" data-s="Offer">Offer</button>
+<button class="tab tgc" data-s="Rejected">Rejected</button>
+</div>
+<div id="tgSum" style="font-size:13px;color:var(--muted);margin:2px 0 10px"></div>
+<div id="tgList"></div>
+</div>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -261,6 +341,8 @@ const pr=rowsProf();
 const w2=XLSX.utils.json_to_sheet(pr.length?pr:[{"Professor":"","University":"","Location":"","Profile Link":"","Status":""}]);
 w2["!cols"]=[{wch:28},{wch:50},{wch:22},{wch:50},{wch:12}];
 XLSX.utils.book_append_sheet(wb,w2,"Professors");
+const tr=rowsTg();
+if(tr.length){const w3=XLSX.utils.json_to_sheet(tr);w3["!cols"]=[{wch:50},{wch:22},{wch:10},{wch:28},{wch:12},{wch:11},{wch:10},{wch:40},{wch:40}];XLSX.utils.book_append_sheet(wb,w3,"Targets 2027")}
 XLSX.writeFile(wb,"universities-"+stamp()+".xlsx");
 }
 function tbl(rows){
@@ -270,7 +352,7 @@ return '<table border="1" cellspacing="0" cellpadding="5" style="border-collapse
 }
 function exportDoc(){
 if(!data.length){alert("List khali hai");return}
-const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>University List</title></head><body style="font-family:Calibri,Arial"><h2>University List ('+data.length+')</h2><p>Date: '+stamp()+'</p>'+tbl(rowsUni())+'<h2>Professors ('+rowsProf().length+')</h2>'+tbl(rowsProf())+'</body></html>';
+const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>University List</title></head><body style="font-family:Calibri,Arial"><h2>University List ('+data.length+')</h2><p>Date: '+stamp()+'</p>'+tbl(rowsUni())+'<h2>Professors ('+rowsProf().length+')</h2>'+tbl(rowsProf())+'<h2>Target Universities 2027 ('+rowsTg().length+')</h2>'+tbl(rowsTg())+'</body></html>';
 const blob=new Blob(["\ufeff"+html],{type:"application/msword"});
 const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="universities-"+stamp()+".doc";a.click();
 }
@@ -327,7 +409,9 @@ nmWrap.appendChild(lc);
 if(u.profs.length){const r=u.profs.filter(p=>p.s==="Replied").length;nmWrap.appendChild(el("div","badge","👨‍🏫 "+u.profs.length+" · ✅ "+r+" replied"))}
 const del=el("button","del","🗑️");
 del.onclick=()=>{if(confirm("Delete this university?\n\n"+u.n)){data.splice(i,1);save();render()}};
-div.append(cb,nmWrap,del);list.appendChild(div);
+const star=el("button","exp",u.t?"🎯":"☆");star.title="Target 2027";
+star.onclick=()=>{if(u.t){if(!confirm("Target 2027 list se hatayein?\n\n"+u.n))return;delete u.t}else u.t=newT();save();render()};
+div.append(cb,nmWrap,star,del);list.appendChild(div);
 });
 if(!shown)list.innerHTML='<div class="empty">No university found</div>';
 }
@@ -371,11 +455,13 @@ const q=document.getElementById("search").value.trim().toLowerCase();
 document.getElementById("uniView").style.display=view==="uni"?"block":"none";
 document.getElementById("profView").style.display=view==="prof"?"block":"none";
 document.getElementById("aiView").style.display=view==="ai"?"block":"none";
-document.getElementById("search").style.display=view==="ai"?"none":"block";
-document.querySelector(".stats").style.display=view==="ai"?"none":"flex";
+document.getElementById("emView").style.display=view==="em"?"block":"none";
+document.getElementById("tgView").style.display=view==="tg"?"block":"none";
+document.getElementById("search").style.display=(view==="ai"||view==="em")?"none":"block";
+document.querySelector(".stats").style.display=(view==="ai"||view==="em"||view==="tg")?"none":"flex";
 document.querySelectorAll(".mt").forEach(b=>b.classList.toggle("active",b.dataset.v===view));
-document.getElementById("search").placeholder=view==="uni"?"🔍 Search university...":"🔍 Search professor or university...";
-if(view==="uni")renderUni(q);else if(view==="prof")renderProf(q);
+document.getElementById("search").placeholder=view==="uni"?"🔍 Search university...":view==="tg"?"🔍 Search target university...":"🔍 Search professor or university...";
+if(view==="uni")renderUni(q);else if(view==="prof")renderProf(q);else if(view==="tg")renderTg(q);
 const all=allProfs();
 const done=data.filter(x=>x.d).length;
 document.getElementById("sTotal").textContent=data.length;
@@ -580,6 +666,177 @@ $("rwCheck").onclick=()=>{
   $("aiGo").onclick();
 };
 
+})();
+const TG_ST=["Planned","Preparing","Applied","Offer","Rejected"];
+const TG_CAT=["Dream","Target","Safe"];
+const TG_DOCS=["Passport","Transcripts / Degree","Recommendation letters","Study plan / SOP","Scholarship form (CSC)","Fee / Medical"];
+const TG_CLS={Planned:"Pending",Preparing:"Sent",Applied:"Sent",Offer:"Replied",Rejected:"Noreply"};
+let tgF="all";
+function newT(){return{cat:"Target",st:"Planned",prog:"",dl:"",link:"",note:"",docs:TG_DOCS.map(()=>false)}}
+function rowsTg(){return data.filter(u=>u.t).map(u=>({"University":u.n,"Location":locOf(u),"Category":u.t.cat,"Program":u.t.prog,"Deadline":u.t.dl,"Status":u.t.st,"Docs ready":(u.t.docs||[]).filter(Boolean).length+"/"+TG_DOCS.length,"Link":fixLink(u.t.link),"Notes":u.t.note}))}
+function daysLeft(dl){if(!dl)return null;return Math.ceil((new Date(dl+"T23:59:59")-new Date())/864e5)}
+function renderTg(q){
+  const sel=document.getElementById("tgSel"),cur=sel.value;sel.innerHTML="";
+  const o0=el("option",null,"— University chunein —");o0.value="";sel.appendChild(o0);
+  data.forEach((u,i)=>{if(!u.t){const o=el("option",null,u.n);o.value=String(i);sel.appendChild(o)}});
+  if(cur)sel.value=cur;
+  document.querySelectorAll(".tgc").forEach(c=>c.classList.toggle("active",c.dataset.s===tgF));
+  const all=data.filter(u=>u.t);
+  const nx=all.filter(u=>u.t.dl&&daysLeft(u.t.dl)>=0&&!["Applied","Offer","Rejected"].includes(u.t.st)).sort((a,b)=>a.t.dl<b.t.dl?-1:1)[0];
+  document.getElementById("tgSum").textContent=all.length+" targets · "+all.filter(u=>u.t.st==="Applied").length+" applied · "+all.filter(u=>u.t.st==="Offer").length+" offer"+(nx?" · Agli deadline: "+nx.n.split("(")[0].trim()+" ("+daysLeft(nx.t.dl)+" din)":"");
+  const arr=all.filter(u=>(tgF==="all"||u.t.st===tgF)&&(!q||u.n.toLowerCase().includes(q))).sort((a,b)=>(a.t.dl||"9999")<(b.t.dl||"9999")?-1:1);
+  const L=document.getElementById("tgList");L.innerHTML="";
+  if(!arr.length){L.appendChild(el("div","empty",all.length?"Is filter mein koi university nahi":"Abhi koi target nahi. Upar se add karein."));return}
+  const mkSel=(opts,val,fn)=>{const x=el("select");opts.forEach(o=>{const e=el("option",null,o);e.value=o;if(o===val)e.selected=true;x.appendChild(e)});x.onchange=()=>fn(x.value);return x};
+  const mkInp=(type,val,ph,fn)=>{const x=el("input");x.type=type;x.value=val||"";x.placeholder=ph||"";x.onchange=()=>fn(x.value);return x};
+  const fld=(lab,node,full)=>{const w=el("div","tgf"+(full?" full":""));w.append(el("label",null,lab),node);return w};
+  arr.forEach(u=>{
+    const t=u.t;t.docs=t.docs||TG_DOCS.map(()=>false);
+    const box=el("div","prof s-"+TG_CLS[t.st]);
+    const top=el("div","top");
+    const info=el("div");info.style.flex="1";
+    info.append(el("div","pn",u.n),el("div","pu","📍 "+(locOf(u)||"-")));
+    top.appendChild(info);box.appendChild(top);
+    const bw=el("div");
+    bw.appendChild(el("span","bd",({Dream:"⭐ Dream",Target:"🎯 Target",Safe:"🛡️ Safe"})[t.cat]||t.cat));
+    const dl=daysLeft(t.dl);
+    if(dl!==null){const done=["Applied","Offer","Rejected"].includes(t.st);bw.appendChild(el("span","bd"+(done?"":dl<0?" r":dl<=14?" r":dl<=30?" o":""),dl<0?"Deadline guzar gayi":dl+" din baqi"))}
+    const nd=t.docs.filter(Boolean).length;
+    bw.appendChild(el("span","bd"+(nd===TG_DOCS.length?" g":""),"📄 "+nd+"/"+TG_DOCS.length+" docs"));
+    box.appendChild(bw);
+    const grid=el("div","tgg");
+    grid.append(
+      fld("Status",mkSel(TG_ST,t.st,v=>{t.st=v;save();render()})),
+      fld("Category",mkSel(TG_CAT,t.cat,v=>{t.cat=v;save();render()})),
+      fld("Program (jaise MBA / Finance Master)",mkInp("text",t.prog,"Program",v=>{t.prog=v.trim();save();render()}),true),
+      fld("Deadline",mkInp("date",t.dl,"",v=>{t.dl=v;save();render()})),
+      fld("Application link",mkInp("text",t.link,"https://...",v=>{t.link=v.trim();save();render()})),
+      fld("Notes",(()=>{const x=el("textarea");x.value=t.note||"";x.placeholder="Scholarship, requirements, contact...";x.onchange=()=>{t.note=x.value;save()};return x})(),true)
+    );
+    box.appendChild(grid);
+    const dd=el("div","tgd");
+    TG_DOCS.forEach((d,i)=>{const l=el("label");const c=el("input");c.type="checkbox";c.checked=!!t.docs[i];c.onchange=()=>{t.docs[i]=c.checked;save();render()};l.append(c,document.createTextNode(d));dd.appendChild(l)});
+    box.appendChild(dd);
+    const row=el("div","row2");row.style.marginTop="10px";
+    const lk=fixLink(t.link);
+    if(lk){const a=el("a","btn sm","🔗 Apply link");a.href=lk;a.target="_blank";a.rel="noopener noreferrer";row.appendChild(a)}
+    const rm=el("button","btn sm","Target se hatayein");
+    rm.onclick=()=>{if(confirm("Target list se hatayein?\n\n"+u.n+"\n(University list mein rahegi)")){delete u.t;save();render()}};
+    row.appendChild(rm);box.appendChild(row);
+    L.appendChild(box);
+  });
+}
+document.getElementById("tgAdd").onclick=()=>{
+  const v=document.getElementById("tgSel").value;
+  if(v===""){alert("Pehle university chunein");return}
+  data[Number(v)].t=newT();document.getElementById("tgSel").value="";save();render();
+};
+document.querySelectorAll(".tgc").forEach(c=>c.onclick=()=>{tgF=c.dataset.s;render()});
+(function(){
+const g=id=>document.getElementById(id);
+const API="https://gmail.googleapis.com/gmail/v1/users/me/";
+let tok=null,me="",TC=null,TH=[],et="sent";
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const DEF="Dear Professor {name},\n\nI hope you are doing well. I am following up on my earlier email regarding \"{subject}\". I would be grateful if you could let me know whether you have had a chance to review it.\n\nThank you for your time and consideration.\n\nBest regards,\n[Your name]";
+g("emCid").value=LS.get("em_cid")||"";
+g("emTpl").value=LS.get("em_tpl")||DEF;
+g("emDays").value=LS.get("em_days")||"7";
+g("emTpl").oninput=()=>LS.set("em_tpl",g("emTpl").value);
+g("emDays").oninput=()=>{LS.set("em_days",g("emDays").value);renderEm()};
+const sc=document.createElement("script");sc.src="https://accounts.google.com/gsi/client";sc.async=true;document.head.appendChild(sc);
+function st(t){g("emSt").textContent=t}
+async function gm(path,opt){
+  opt=opt||{};
+  const r=await fetch(API+path,Object.assign({},opt,{headers:Object.assign({Authorization:"Bearer "+tok},opt.headers||{})}));
+  if(r.status===401){tok=null;g("emMain").style.display="none";g("emConn").style.display="block";st("Session expire ho gaya, dobara Connect karein.");throw new Error("401")}
+  if(!r.ok)throw new Error(await r.text());
+  return r.json();
+}
+g("emBtn").onclick=()=>{
+  const cid=g("emCid").value.trim();
+  if(!cid){alert("Pehle Client ID paste karein (setup steps neeche hain).");return}
+  if(!(window.google&&google.accounts&&google.accounts.oauth2)){st("Google script abhi load ho rahi hai, 2 second baad dobara dabayein.");return}
+  LS.set("em_cid",cid);
+  TC=google.accounts.oauth2.initTokenClient({client_id:cid,scope:"https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.send",callback:async r=>{
+    if(r.error){st("Connect nahi hua: "+r.error);return}
+    tok=r.access_token;
+    try{const p=await gm("profile");me=p.emailAddress;g("emMe").textContent="✅ "+me;g("emConn").style.display="none";g("emMain").style.display="block";loadTh()}catch(e){st("Gmail error: "+String(e.message).slice(0,160))}
+  }});
+  TC.requestAccessToken();
+};
+g("emOut").onclick=()=>{if(tok&&google.accounts)google.accounts.oauth2.revoke(tok);tok=null;TH=[];g("emMain").style.display="none";g("emConn").style.display="block";st("Disconnect ho gaya.")};
+g("emGo").onclick=()=>loadTh();
+document.querySelectorAll(".et").forEach(b=>b.onclick=()=>{et=b.dataset.e;document.querySelectorAll(".et").forEach(x=>x.classList.toggle("active",x===b));renderEm()});
+const hv=(m,n)=>{const h=((m.payload&&m.payload.headers)||[]).find(x=>x.name.toLowerCase()===n.toLowerCase());return h?h.value:""};
+const mine=m=>hv(m,"From").toLowerCase().includes(me.toLowerCase());
+function parse(t){
+  const ms=t.messages,first=ms[0],last=ms[ms.length-1];
+  const rep=ms.filter(m=>!mine(m)),my=ms.filter(mine);
+  return{id:t.id,out:mine(first),subject:hv(first,"Subject")||"(no subject)",to:hv(first,"To"),date:+first.internalDate,
+    lastMine:+my[my.length-1].internalDate,myCount:my.length,rep:rep,lastRep:rep[rep.length-1],last:last,snippet:last.snippet||""};
+}
+async function loadTh(){
+  g("emList").textContent="Loading...";
+  try{
+    const q=g("emQ").value.trim()||"in:sent";
+    const l=await gm("threads?maxResults=40&q="+encodeURIComponent(q));
+    const ids=(l.threads||[]).map(t=>t.id),out=[];
+    const H="&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Subject&metadataHeaders=Message-ID&metadataHeaders=References";
+    for(let i=0;i<ids.length;i+=10){out.push(...await Promise.all(ids.slice(i,i+10).map(id=>gm("threads/"+id+"?format=metadata"+H))))}
+    TH=out.map(parse).filter(t=>t.out).sort((a,b)=>b.date-a.date);
+    renderEm();
+  }catch(e){g("emList").textContent="Error: "+String(e.message).slice(0,200)}
+}
+const ago=ms=>Math.floor((Date.now()-ms)/864e5);
+const nameOf=to=>{const f=to.split(",")[0].trim();const m=f.match(/^"?([^"<]+?)"?\s*</);if(m&&m[1].trim())return m[1].trim();return"Professor"};
+function item(t,opts){
+  const d=document.createElement("div");
+  const replied=t.rep.length>0;
+  d.className="prof s-"+(replied?"Replied":"Sent");
+  const top=document.createElement("div");top.className="top";
+  const info=document.createElement("div");info.style.flex="1";
+  const a=document.createElement("div");a.className="pn";a.textContent=t.subject;
+  const b=document.createElement("div");b.className="pu";b.textContent="To: "+t.to+" · "+new Date(t.date).toLocaleDateString();
+  info.append(a,b);top.appendChild(info);d.appendChild(top);
+  const bs=document.createElement("div");bs.style.marginTop="6px";
+  const bg=(txt,c)=>{const x=document.createElement("span");x.className="bg "+(c||"");x.textContent=txt;bs.appendChild(x)};
+  if(replied)bg("✅ Replied","g");else bg("⏳ "+ago(t.lastMine)+" din se reply nahi","o");
+  if(t.myCount>1)bg("📤 "+t.myCount+" sent");
+  d.appendChild(bs);
+  if(opts.reply&&t.lastRep){const sn=document.createElement("div");sn.className="snip";sn.textContent="From "+hv(t.lastRep,"From")+": "+(t.lastRep.snippet||"");d.appendChild(sn)}
+  else if(!opts.fu){const sn=document.createElement("div");sn.className="snip";sn.textContent=t.snippet;d.appendChild(sn)}
+  const row=document.createElement("div");row.className="row2";
+  const ol=document.createElement("a");ol.className="btn sm";ol.textContent="Gmail mein kholein";ol.target="_blank";ol.rel="noopener noreferrer";ol.href="https://mail.google.com/mail/u/0/#all/"+t.id;row.appendChild(ol);
+  if(opts.fu){const sb=document.createElement("button");sb.className="btn sm p";sb.textContent="📨 Follow-up bhejein";sb.onclick=()=>sendFU(t,sb);row.appendChild(sb)}
+  d.appendChild(row);
+  return d;
+}
+function renderEm(){
+  g("emFu").style.display=et==="fu"?"block":"none";
+  const L=g("emList");L.innerHTML="";
+  let arr;
+  if(et==="sent")arr=TH;
+  else if(et==="rep")arr=TH.filter(t=>t.rep.length).sort((a,b)=>(+b.lastRep.internalDate)-(+a.lastRep.internalDate));
+  else{const days=+g("emDays").value||7;arr=TH.filter(t=>!t.rep.length&&ago(t.lastMine)>=days).sort((a,b)=>a.lastMine-b.lastMine)}
+  const h=document.createElement("div");h.className="md";h.style.cssText="font-size:13px;color:var(--muted);margin:4px 0 10px";
+  h.textContent=et==="sent"?TH.length+" sent conversations · "+TH.filter(t=>t.rep.length).length+" replies · "+TH.filter(t=>!t.rep.length).length+" intezar mein":et==="rep"?arr.length+" professors ne reply kiya":arr.length+" follow-up due hain";
+  L.appendChild(h);
+  if(!arr.length){const e=document.createElement("div");e.className="empty";e.textContent=et==="fu"?"Abhi koi follow-up due nahi":"Kuch nahi mila";L.appendChild(e)}
+  arr.forEach(t=>L.appendChild(item(t,{reply:et==="rep",fu:et==="fu"})));
+}
+async function sendFU(t,btn){
+  const name=nameOf(t.to),sub0=t.subject.replace(/^re:\s*/i,"");
+  const body=g("emTpl").value.replace(/\{name\}/g,name).replace(/\{subject\}/g,sub0);
+  if(!confirm("Ye follow-up bhejein?\n\nTo: "+t.to+"\n\n"+body.slice(0,350)))return;
+  let subj="Re: "+sub0;
+  if(/[^\x00-\x7F]/.test(subj))subj="=?UTF-8?B?"+btoa(unescape(encodeURIComponent(subj)))+"?=";
+  const mid=hv(t.last,"Message-ID"),refs=(hv(t.last,"References")+" "+mid).trim();
+  const raw=["To: "+t.to,"Subject: "+subj,"In-Reply-To: "+mid,"References: "+refs,"MIME-Version: 1.0","Content-Type: text/plain; charset=UTF-8","","" +body].join("\r\n");
+  const b64=btoa(unescape(encodeURIComponent(raw))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  btn.disabled=true;btn.textContent="Sending...";
+  try{await gm("messages/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({raw:b64,threadId:t.id})});btn.textContent="✅ Sent";setTimeout(loadTh,1500)}
+  catch(e){btn.disabled=false;btn.textContent="📨 Follow-up bhejein";alert("Send nahi hua: "+String(e.message).slice(0,200))}
+}
 })();
 load();render();
 </script>
