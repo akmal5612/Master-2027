@@ -267,8 +267,10 @@ input[type=text]{width:100%;padding:12px 14px;font-size:16px;border:1px solid va
 <div id="tgView" style="display:none">
 <div class="card">
 <h2 style="font-size:16px;margin:0 0 10px">🎯 Target Universities: 2027 Application</h2>
-<div style="display:flex;gap:8px"><select id="tgSel"></select><button class="btn p" id="tgAdd" style="white-space:nowrap">+ Add</button></div>
-<div class="md" style="font-size:12px;color:var(--muted);margin-top:6px">List mein se university chunein. Naya naam chahiye to pehle Universities tab mein add karein. Wahan har university ke saath 🎯 button bhi hai.</div>
+<div style="display:flex;gap:8px"><input type="text" id="tgName" list="tgDl" placeholder="University ka naam likhein ya chunein" autocomplete="off" style="flex:1;min-width:0"><button class="btn p" id="tgAdd" style="white-space:nowrap">+ Add</button></div>
+<datalist id="tgDl"></datalist>
+<input type="text" id="tgLoc" placeholder="Location (optional, sirf nayi university ke liye)" style="margin-top:8px">
+<div class="md" style="font-size:12px;color:var(--muted);margin-top:6px">Naam type karein to purani list se suggestion aati hai. Naya naam likhein to nayi university ban kar seedha target mein add ho jati hai.</div>
 </div>
 <div class="tabs">
 <button class="tab tgc active" data-s="all">All</button>
@@ -676,17 +678,19 @@ function newT(){return{cat:"Target",st:"Planned",prog:"",dl:"",link:"",note:"",d
 function rowsTg(){return data.filter(u=>u.t).map(u=>({"University":u.n,"Location":locOf(u),"Category":u.t.cat,"Program":u.t.prog,"Deadline":u.t.dl,"Status":u.t.st,"Docs ready":(u.t.docs||[]).filter(Boolean).length+"/"+TG_DOCS.length,"Link":fixLink(u.t.link),"Notes":u.t.note}))}
 function daysLeft(dl){if(!dl)return null;return Math.ceil((new Date(dl+"T23:59:59")-new Date())/864e5)}
 function renderTg(q){
-  const sel=document.getElementById("tgSel"),cur=sel.value;sel.innerHTML="";
-  const o0=el("option",null,"— University chunein —");o0.value="";sel.appendChild(o0);
-  data.forEach((u,i)=>{if(!u.t){const o=el("option",null,u.n);o.value=String(i);sel.appendChild(o)}});
-  if(cur)sel.value=cur;
+  const dl=document.getElementById("tgDl");dl.innerHTML="";
+  data.forEach(u=>{if(!u.t){const o=document.createElement("option");o.value=u.n;dl.appendChild(o)}});
   document.querySelectorAll(".tgc").forEach(c=>c.classList.toggle("active",c.dataset.s===tgF));
   const all=data.filter(u=>u.t);
   const nx=all.filter(u=>u.t.dl&&daysLeft(u.t.dl)>=0&&!["Applied","Offer","Rejected"].includes(u.t.st)).sort((a,b)=>a.t.dl<b.t.dl?-1:1)[0];
   document.getElementById("tgSum").textContent=all.length+" targets · "+all.filter(u=>u.t.st==="Applied").length+" applied · "+all.filter(u=>u.t.st==="Offer").length+" offer"+(nx?" · Agli deadline: "+nx.n.split("(")[0].trim()+" ("+daysLeft(nx.t.dl)+" din)":"");
-  const arr=all.filter(u=>(tgF==="all"||u.t.st===tgF)&&(!q||u.n.toLowerCase().includes(q))).sort((a,b)=>(a.t.dl||"9999")<(b.t.dl||"9999")?-1:1);
+  const arr=all.filter(u=>(tgF==="all"||u.t.st===tgF)&&(!q||(u.n+" "+locOf(u)+" "+(u.t.prog||"")+" "+(u.t.note||"")).toLowerCase().includes(q))).sort((a,b)=>(a.t.dl||"9999")<(b.t.dl||"9999")?-1:1);
   const L=document.getElementById("tgList");L.innerHTML="";
-  if(!arr.length){L.appendChild(el("div","empty",all.length?"Is filter mein koi university nahi":"Abhi koi target nahi. Upar se add karein."));return}
+  if(!arr.length){
+    L.appendChild(el("div","empty",all.length?"Is filter/search mein koi target nahi":"Abhi koi target nahi. Upar se add karein."));
+    const raw=document.getElementById("search").value.trim();
+    if(raw){const b=el("button","btn p","➕ \""+raw+"\" ko target mein add karein");b.style.cssText="display:block;margin:0 auto";b.onclick=()=>{if(tgCreate(raw,"")){document.getElementById("search").value="";render()}};L.appendChild(b)}
+    return}
   const mkSel=(opts,val,fn)=>{const x=el("select");opts.forEach(o=>{const e=el("option",null,o);e.value=o;if(o===val)e.selected=true;x.appendChild(e)});x.onchange=()=>fn(x.value);return x};
   const mkInp=(type,val,ph,fn)=>{const x=el("input");x.type=type;x.value=val||"";x.placeholder=ph||"";x.onchange=()=>fn(x.value);return x};
   const fld=(lab,node,full)=>{const w=el("div","tgf"+(full?" full":""));w.append(el("label",null,lab),node);return w};
@@ -726,10 +730,21 @@ function renderTg(q){
     L.appendChild(box);
   });
 }
+function tgCreate(name,loc){
+  name=name.trim();if(!name)return false;
+  let u=data.find(x=>x.n.toLowerCase()===name.toLowerCase());
+  if(!u){
+    const part=data.filter(x=>!x.t&&x.n.toLowerCase().includes(name.toLowerCase()));
+    if(part.length&&confirm("Milti julti university mili:\n"+part[0].n+"\n\nOK = isi ko target banayein\nCancel = \""+name+"\" naye naam se banayein"))u=part[0];
+  }
+  if(!u){u={n:name,d:false,profs:[]};if(loc)u.loc=loc;data.push(u)}
+  if(u.t){alert("Ye university pehle se target list mein hai");return false}
+  u.t=newT();save();return true;
+}
 document.getElementById("tgAdd").onclick=()=>{
-  const v=document.getElementById("tgSel").value;
-  if(v===""){alert("Pehle university chunein");return}
-  data[Number(v)].t=newT();document.getElementById("tgSel").value="";save();render();
+  const n=document.getElementById("tgName").value,l=document.getElementById("tgLoc").value.trim();
+  if(!n.trim()){alert("Pehle university ka naam likhein");return}
+  if(tgCreate(n,l)){document.getElementById("tgName").value="";document.getElementById("tgLoc").value="";render()}
 };
 document.querySelectorAll(".tgc").forEach(c=>c.onclick=()=>{tgF=c.dataset.s;render()});
 (function(){
