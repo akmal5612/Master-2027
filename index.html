@@ -123,19 +123,71 @@ input[type=text]{width:100%;padding:12px 14px;font-size:16px;border:1px solid va
 #tgView .btn{padding:11px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}
 #tgView .btn.p{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 #tgView .btn.sm{padding:8px 12px;font-size:13px}
+
+/* ===== NEW APP LOOK ===== */
+html:root[data-mode="light"],html:root[data-mode="auto"]{--bg:#f3f4fb;--card:#ffffff;--text:#1b1f3b;--muted:#6b7088;--line:#e4e6f3;--ok:#16a34a;--sh:0 1px 3px rgba(30,35,80,.06),0 8px 20px rgba(30,35,80,.05)}
+html:root[data-mode="dark"]{--bg:#0e1020;--card:#171a2e;--text:#eef0fb;--muted:#9aa1bd;--line:#262b47;--ok:#4ade80;--sh:0 1px 2px rgba(0,0,0,.4)}
+@media (prefers-color-scheme:dark){html:root[data-mode="auto"]{--bg:#0e1020;--card:#171a2e;--text:#eef0fb;--muted:#9aa1bd;--line:#262b47;--ok:#4ade80;--sh:0 1px 2px rgba(0,0,0,.4)}}
+html[data-pal="royal"]{--accent:#5b4bdb;--accent2:#a24bf0}
+html[data-pal="ocean"]{--accent:#1d6fe8;--accent2:#12b5cb}
+html[data-pal="emerald"]{--accent:#0f9d6b;--accent2:#27c7a0}
+html[data-pal="sunset"]{--accent:#e8562a;--accent2:#f2a213}
+html[data-pal="rose"]{--accent:#d6336c;--accent2:#f06595}
+:root{--grad:linear-gradient(135deg,var(--accent),var(--accent2))}
+body{background:var(--bg)}
+.wrap{padding-bottom:100px}
+.hdr{background:var(--grad);color:#fff;margin:-16px -16px 14px;padding:calc(18px + env(safe-area-inset-top,0px)) 18px 16px;border-radius:0 0 26px 26px;box-shadow:0 8px 24px rgba(60,40,160,.25)}
+.hdr h1{margin:0;font-size:21px;color:#fff}
+.hrow{display:flex;justify-content:space-between;align-items:center}
+.hdr #status{color:rgba(255,255,255,.88)!important;margin:4px 0 0!important;font-size:12px}
+#uiBtn{background:rgba(255,255,255,.22);border:none;color:#fff;border-radius:12px;width:40px;height:40px;font-size:18px;cursor:pointer}
+#uiPanel{display:none;margin-bottom:12px}
+.sw{display:inline-block;width:34px;height:34px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);cursor:pointer;margin-right:8px}
+.sw.on{box-shadow:0 0 0 3px var(--text)}
+.mode{padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;cursor:pointer;margin-right:6px}
+.mode.on{background:var(--grad);color:#fff;border-color:transparent}
+.card,.item,.prof,.stat,.pform{box-shadow:var(--sh);border-radius:16px}
+.stat b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.tab.active,.add button,.pform button,.padd button,#aiView button.primary,#emView .btn.p,#tgView .btn.p,#pfView .btn.p{background:var(--grad)!important;border-color:transparent!important;color:#fff!important}
+.mtabs{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex!important;flex-wrap:nowrap!important;gap:0!important;margin:0!important;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px rgba(20,20,60,.10)}
+.mt{min-width:0!important;flex:1!important;border:none!important;background:none!important;color:var(--muted)!important;font-size:10.5px!important;font-weight:600!important;padding:6px 2px!important;border-radius:12px!important;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1}
+.mt .ic{font-size:20px}
+.mt.active{color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 13%,transparent)!important}
+.mtabs{max-width:720px;margin:0 auto!important}
+/* profile */
+#pfView input,#pfView select{width:100%;padding:11px 12px;font-size:15px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font-family:inherit;margin:0}
+#pfView h2{font-size:16px;margin:0 0 10px}
+#pfView .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#pfView .g2 label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:2px}
+#pfView .full{grid-column:1/-1}
+#pfView .btn{padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:14px;cursor:pointer;text-decoration:none;display:inline-block}
+#pfView .btn.sm{padding:7px 10px;font-size:12.5px}
+#pfView .docrow{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;background:var(--bg)}
+#pfView .docrow .ti{flex:1;min-width:0}
+#pfView .docrow b{font-size:14px;display:block}
+#pfView .docrow small{color:var(--muted);font-size:12px;word-break:break-all}
+#pfView .docrow .ac{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#pfView .ok{color:var(--ok)}
+#pfView .note{font-size:12.5px;color:var(--muted);border-left:3px solid #e08a1e;padding-left:10px;margin-top:10px}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>🎓 University Email Tracker</h1>
-<div id="status" style="font-size:12px;color:var(--muted);margin:-6px 0 10px"></div>
+<div class="hdr"><div class="hrow"><h1>🎓 Master 2027</h1><button id="uiBtn" title="Theme">🎨</button></div><div id="status"></div></div>
+<div id="uiPanel" class="card">
+<div style="font-size:13px;color:var(--muted);margin-bottom:8px">Colour</div>
+<div id="uiSw"></div>
+<div style="font-size:13px;color:var(--muted);margin:12px 0 8px">Mode</div>
+<div id="uiMode"></div>
+</div>
 <div class="stats">
 <div class="stat"><b id="sTotal">0</b><span>Universities</span></div>
 <div class="stat"><b id="sDone">0</b><span>Complete</span></div>
 <div class="stat"><b id="sLeft">0</b><span>Professors</span></div>
 <div class="stat"><b id="sReply">0</b><span>Replies</span></div>
 </div>
-<div class="mtabs"><button class="mt active" data-v="uni">🎓 Universities</button><button class="mt" data-v="prof">👨‍🏫 Professors</button><button class="mt" data-v="ai">🔍 AI Check</button><button class="mt" data-v="tg">🎯 Target 2027</button><button class="mt" data-v="em">📧 Email</button></div>
+<div class="mtabs"><button class="mt active" data-v="uni"><span class="ic">🎓</span>Unis</button><button class="mt" data-v="tg"><span class="ic">🎯</span>Targets</button><button class="mt" data-v="prof"><span class="ic">👨‍🏫</span>Profs</button><button class="mt" data-v="em"><span class="ic">📧</span>Email</button><button class="mt" data-v="ai"><span class="ic">🔍</span>AI</button><button class="mt" data-v="pf"><span class="ic">👤</span>Profile</button></div>
 <input type="text" id="search" placeholder="🔍 Search university or professor...">
 <div id="uniView">
 <select id="cityFilter"></select>
@@ -272,6 +324,7 @@ input[type=text]{width:100%;padding:12px 14px;font-size:16px;border:1px solid va
 <input type="text" id="tgLoc" placeholder="Location (optional, sirf nayi university ke liye)" style="margin-top:8px">
 <div class="md" style="font-size:12px;color:var(--muted);margin-top:6px">Naam type karein to purani list se suggestion aati hai. Naya naam likhein to nayi university ban kar seedha target mein add ho jati hai.</div>
 </div>
+<button class="btn" id="tgPdf" style="width:100%;margin-bottom:10px">📄 Download PDF (saari target universities)</button>
 <div class="tabs">
 <button class="tab tgc active" data-s="all">All</button>
 <button class="tab tgc" data-s="Planned">Planned</button>
@@ -283,10 +336,38 @@ input[type=text]{width:100%;padding:12px 14px;font-size:16px;border:1px solid va
 <div id="tgSum" style="font-size:13px;color:var(--muted);margin:2px 0 10px"></div>
 <div id="tgList"></div>
 </div>
+<div id="pfView" style="display:none">
+<div class="card">
+<h2>👤 My Profile</h2>
+<div class="g2" id="pfBasic">
+<div class="full"><label>Full name</label><input type="text" id="pb_name"></div>
+<div><label>Email</label><input type="text" id="pb_email"></div>
+<div><label>Phone / WhatsApp</label><input type="text" id="pb_phone"></div>
+<div><label>Degree</label><input type="text" id="pb_degree" placeholder="BBA Finance"></div>
+<div><label>CGPA</label><input type="text" id="pb_cgpa"></div>
+<div><label>Last university</label><input type="text" id="pb_uni"></div>
+<div><label>Graduation year</label><input type="text" id="pb_year"></div>
+</div>
+<div class="note" style="border-color:var(--line)">Yahan passport/CNIC number na likhein. Ye fields encrypted nahi hote.</div>
+</div>
+<div class="card">
+<h2>🗂️ My Documents (Master Application)</h2>
+<div id="pfLock">
+<input type="password" id="pfPw" placeholder="Vault password" autocomplete="off" style="margin-bottom:8px">
+<input type="password" id="pfPw2" placeholder="Password dobara likhein" autocomplete="off" style="margin-bottom:8px;display:none">
+<div style="display:flex;gap:8px;align-items:center"><button class="btn p" id="pfGo">🔐 Unlock</button><button class="btn" id="pfLk" style="display:none">🔒 Lock</button><span id="pfSt" style="font-size:13px;color:var(--muted)"></span></div>
+</div>
+<div id="pfMsg" style="font-size:13px;color:var(--muted);margin:10px 0"></div>
+<div id="pfList"></div>
+<div class="note">Files aap ke browser mein <b>AES-256 se encrypt</b> ho kar Firebase mein jati hain. Password sirf aap ke paas hai. <b>Bhool gaye to files wapas nahi aayengi</b>, is liye asli files apne phone ya Drive mein bhi rakhein. Har file 4 MB tak.</div>
+</div>
+</div>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script>
 const initial=["Xi'an Jiaotong University","Hefei University of Technology","Beijing Institute of Technology","Fudan University","Nanjing University of Aeronautics and Astronautics","China University of Mining and Technology","Wuhan University","Northeastern University","Sichuan University","Shanghai Maritime University","Huazhong University of Science and Technology","University of Science and Technology of China (USTC)","Northwest University (NWU)","Jiangsu University (JSU)","Shandong University of Finance and Economics (SDUFE)","Zhejiang University of Finance and Economics (ZUFE)","Dongbei University of Finance and Economics (DUFE)","Southwestern University of Finance and Economics (SWUFE)","Anhui University of Finance and Economics (AUFE)","Tianjin University of Finance and Economics","Nanjing University of Science and Technology","Nanjing University of Information Science and Technology (NUIST)","Capital University of Economics and Business","Shanghai University of Finance and Economics","Central University of Finance and Economics (CUFE)","Dalian University of Technology","Chongqing University","Tsinghua University","Hubei University of Economics (HBU)","Tongji University","Central South University","Tianjin University","Zhejiang University","Beihang University","Nanjing Audit University","Liaoning University","Xiamen University"];
 const KEY="uniTracker_v1";
@@ -459,11 +540,12 @@ document.getElementById("profView").style.display=view==="prof"?"block":"none";
 document.getElementById("aiView").style.display=view==="ai"?"block":"none";
 document.getElementById("emView").style.display=view==="em"?"block":"none";
 document.getElementById("tgView").style.display=view==="tg"?"block":"none";
-document.getElementById("search").style.display=(view==="ai"||view==="em")?"none":"block";
-document.querySelector(".stats").style.display=(view==="ai"||view==="em"||view==="tg")?"none":"flex";
+document.getElementById("pfView").style.display=view==="pf"?"block":"none";
+document.getElementById("search").style.display=(view==="ai"||view==="em"||view==="pf")?"none":"block";
+document.querySelector(".stats").style.display=(view==="uni"||view==="prof")?"flex":"none";
 document.querySelectorAll(".mt").forEach(b=>b.classList.toggle("active",b.dataset.v===view));
 document.getElementById("search").placeholder=view==="uni"?"🔍 Search university...":view==="tg"?"🔍 Search target university...":"🔍 Search professor or university...";
-if(view==="uni")renderUni(q);else if(view==="prof")renderProf(q);else if(view==="tg")renderTg(q);
+if(view==="uni")renderUni(q);else if(view==="prof")renderProf(q);else if(view==="tg")renderTg(q);else if(view==="pf")pfEnter();
 const all=allProfs();
 const done=data.filter(x=>x.d).length;
 document.getElementById("sTotal").textContent=data.length;
@@ -747,6 +829,164 @@ document.getElementById("tgAdd").onclick=()=>{
   if(tgCreate(n,l)){document.getElementById("tgName").value="";document.getElementById("tgLoc").value="";render()}
 };
 document.querySelectorAll(".tgc").forEach(c=>c.onclick=()=>{tgF=c.dataset.s;render()});
+const PDOCS=[["passport","🛂 Passport"],["degree","🎓 Degree certificate"],["transcript","📜 Transcript"],["photo","🖼️ Passport-size photo"],["cv","📄 CV / Resume"],["sop","✍️ Study plan / SOP"],["rec1","✉️ Recommendation letter 1"],["rec2","✉️ Recommendation letter 2"],["lang","🗣️ IELTS / HSK / English proof"],["police","👮 Police clearance"],["medical","🩺 Physical exam form"],["bank","🏦 Bank statement"],["csc","🏅 CSC / Scholarship form"],["other1","📎 Other 1"],["other2","📎 Other 2"]];
+let pfKey=null,pfMeta=null,pfBasic={},pfInit=false;
+const pfDb=()=>firebase.firestore();
+const pfRef=()=>({meta:pfDb().collection("tracker").doc("vaultMeta"),prof:pfDb().collection("tracker").doc("profile")});
+const PFB=["name","email","phone","degree","cgpa","uni","year"];
+function pfB64e(buf){const b=new Uint8Array(buf);let s="";for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)}
+function pfB64d(str){const s=atob(str),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b}
+async function pfDerive(pw,salt){const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt:pfB64d(salt),iterations:200000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+function pfMsg(t){document.getElementById("pfMsg").textContent=t||""}
+function pfEnter(){
+  if(!pfInit){
+    pfInit=true;
+    try{
+      const r=pfRef();
+      r.meta.onSnapshot(sn=>{pfMeta=sn.exists?sn.data():{};if(view==="pf")renderPf()},e=>pfMsg("⚠️ "+e.code));
+      r.prof.onSnapshot(sn=>{pfBasic=sn.exists?sn.data():{};PFB.forEach(k=>{const el_=document.getElementById("pb_"+k);if(el_&&document.activeElement!==el_)el_.value=pfBasic[k]||""})},()=>{});
+    }catch(e){pfMsg("⚠️ Firebase connect nahi hua")}
+  }
+  renderPf();
+}
+PFB.forEach(k=>{document.getElementById("pb_"+k).onchange=e=>{const o={};o[k]=e.target.value.trim();try{pfRef().prof.set(o,{merge:true})}catch(err){}}});
+function renderPf(){
+  const hasVault=pfMeta&&pfMeta.check;
+  const pw=document.getElementById("pfPw"),pw2=document.getElementById("pfPw2"),go=document.getElementById("pfGo"),lk=document.getElementById("pfLk"),st=document.getElementById("pfSt");
+  if(!pfMeta){st.textContent="Loading...";}
+  else if(pfKey){pw.style.display=pw2.style.display=go.style.display="none";lk.style.display="inline-block";st.textContent="🔓 Unlocked"}
+  else{pw.style.display="block";pw2.style.display=hasVault?"none":"block";go.style.display="inline-block";lk.style.display="none";go.textContent=hasVault?"🔓 Unlock":"🔐 Create vault";st.textContent=hasVault?"🔒 Locked":"Pehli baar: password set karein (8+ characters)"}
+  const L=document.getElementById("pfList");L.innerHTML="";
+  const files=(pfMeta&&pfMeta.files)||{};
+  PDOCS.forEach(([slot,label])=>{
+    const f=files[slot];
+    const row=el("div","docrow"),ti=el("div","ti");
+    ti.appendChild(el("b",null,label));
+    ti.appendChild(el("small",f?"ok":"",f?"✅ "+f.name+" · "+(f.size/1024<1024?Math.round(f.size/1024)+" KB":(f.size/1048576).toFixed(1)+" MB")+" · "+new Date(f.ts).toLocaleDateString():"Upload nahi hua"));
+    row.appendChild(ti);
+    const ac=el("div","ac");
+    const fi=document.createElement("input");fi.type="file";fi.accept=".pdf,application/pdf,image/*";fi.style.display="none";
+    fi.onchange=()=>{if(fi.files[0])pfUpload(slot,fi.files[0])};
+    const up=el("button","btn sm",f?"Replace":"⬆ Upload");up.onclick=()=>{if(!pfKey){alert("Pehle vault unlock karein");return}fi.click()};
+    ac.append(fi,up);
+    if(f){
+      const op=el("button","btn sm","👁 Open");op.onclick=()=>pfOpen(slot,false);
+      const dl=el("button","btn sm","⬇");dl.onclick=()=>pfOpen(slot,true);
+      const rm=el("button","btn sm","🗑️");rm.onclick=()=>pfDelete(slot,label);
+      ac.append(op,dl,rm);
+    }
+    row.appendChild(ac);L.appendChild(row);
+  });
+}
+document.getElementById("pfGo").onclick=async()=>{
+  if(!pfMeta){alert("Loading... thori der baad dobara try karein");return}
+  const pw=document.getElementById("pfPw").value;
+  try{
+    if(pfMeta.check){
+      let k;
+      try{k=await pfDerive(pw,pfMeta.salt);const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:pfB64d(pfMeta.check.iv)},k,pfB64d(pfMeta.check.ct));if(new TextDecoder().decode(pt)!=="vault-ok")throw 0}
+      catch(e){alert("Password galat hai");return}
+      pfKey=k;
+    }else{
+      if(pw.length<8){alert("Password kam az kam 8 characters ka rakhein");return}
+      if(pw!==document.getElementById("pfPw2").value){alert("Dono password same nahi hain");return}
+      const salt=pfB64e(crypto.getRandomValues(new Uint8Array(16)));
+      const k=await pfDerive(pw,salt),iv=crypto.getRandomValues(new Uint8Array(12));
+      const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},k,new TextEncoder().encode("vault-ok"));
+      await pfRef().meta.set({salt,check:{iv:pfB64e(iv),ct:pfB64e(ct)},files:pfMeta.files||{}});
+      pfKey=k;
+    }
+    document.getElementById("pfPw").value="";document.getElementById("pfPw2").value="";
+    renderPf();
+  }catch(e){alert("Error: "+e.message)}
+};
+document.getElementById("pfLk").onclick=()=>{pfKey=null;renderPf()};
+async function pfUpload(slot,file){
+  if(!pfKey){alert("Pehle vault unlock karein");return}
+  if(file.size>4*1024*1024){alert("File 4 MB se badi hai. Compress karke chhoti file use karein.");return}
+  try{
+    pfMsg("⏳ Encrypt aur upload ho rahi hai...");
+    const buf=await file.arrayBuffer(),iv=crypto.getRandomValues(new Uint8Array(12));
+    const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},pfKey,buf);
+    const b64=pfB64e(ct),CH=700000,n=Math.ceil(b64.length/CH),db=pfDb();
+    const old=(pfMeta.files&&pfMeta.files[slot])?pfMeta.files[slot].n:0;
+    const batch=db.batch();
+    for(let i=0;i<n;i++)batch.set(db.collection("vault").doc(slot+"_"+i),{d:b64.slice(i*CH,(i+1)*CH)});
+    for(let i=n;i<old;i++)batch.delete(db.collection("vault").doc(slot+"_"+i));
+    await batch.commit();
+    const files=Object.assign({},pfMeta.files||{});
+    files[slot]={name:file.name,size:file.size,type:file.type||"application/pdf",n:n,ts:Date.now(),iv:pfB64e(iv)};
+    await pfRef().meta.set(Object.assign({},pfMeta,{files:files}));
+    pfMsg("✅ Upload ho gayi.");
+  }catch(e){pfMsg("⚠️ Upload nahi hui: "+String(e.message||e).slice(0,150))}
+}
+async function pfGetBlob(slot){
+  const f=pfMeta.files[slot],db=pfDb();
+  const parts=await Promise.all(Array.from({length:f.n},(_,i)=>db.collection("vault").doc(slot+"_"+i).get()));
+  const ct=pfB64d(parts.map(x=>x.data().d).join(""));
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:pfB64d(f.iv)},pfKey,ct);
+  return new Blob([pt],{type:f.type});
+}
+async function pfOpen(slot,download){
+  if(!pfKey){alert("Pehle vault unlock karein");return}
+  const w=download?null:window.open("","_blank");
+  try{
+    pfMsg("⏳ File khul rahi hai...");
+    const blob=await pfGetBlob(slot),url=URL.createObjectURL(blob);
+    if(download){const a=document.createElement("a");a.href=url;a.download=pfMeta.files[slot].name;a.click()}
+    else if(w)w.location.href=url;else location.href=url;
+    pfMsg("");
+  }catch(e){if(w)w.close();pfMsg("⚠️ File nahi khul saki (password ya data ka masla): "+String(e.message||e).slice(0,100))}
+}
+async function pfDelete(slot,label){
+  if(!confirm("Delete karein?\n\n"+label))return;
+  try{
+    const f=pfMeta.files[slot],db=pfDb(),batch=db.batch();
+    for(let i=0;i<f.n;i++)batch.delete(db.collection("vault").doc(slot+"_"+i));
+    await batch.commit();
+    const files=Object.assign({},pfMeta.files);delete files[slot];
+    await pfRef().meta.set(Object.assign({},pfMeta,{files:files}));
+  }catch(e){pfMsg("⚠️ "+String(e.message||e).slice(0,120))}
+}
+(function(){
+  const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},st=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+  const H=document.documentElement;
+  const PAL={royal:["#5b4bdb","#a24bf0"],ocean:["#1d6fe8","#12b5cb"],emerald:["#0f9d6b","#27c7a0"],sunset:["#e8562a","#f2a213"],rose:["#d6336c","#f06595"]};
+  const MODES=[["auto","Auto"],["light","Light"],["dark","Dark"]];
+  function apply(){H.dataset.pal=g("ui_pal")||"royal";H.dataset.mode=g("ui_mode")||"auto";paint()}
+  function paint(){
+    const sw=document.getElementById("uiSw"),md=document.getElementById("uiMode");if(!sw)return;
+    sw.innerHTML="";md.innerHTML="";
+    Object.keys(PAL).forEach(k=>{const d=document.createElement("span");d.className="sw"+(H.dataset.pal===k?" on":"");d.style.background="linear-gradient(135deg,"+PAL[k][0]+","+PAL[k][1]+")";d.title=k;d.onclick=()=>{st("ui_pal",k);apply()};sw.appendChild(d)});
+    MODES.forEach(([k,l])=>{const b=document.createElement("button");b.className="mode"+(H.dataset.mode===k?" on":"");b.textContent=l;b.onclick=()=>{st("ui_mode",k);apply()};md.appendChild(b)});
+  }
+  document.getElementById("uiBtn").onclick=()=>{const p=document.getElementById("uiPanel");p.style.display=p.style.display==="block"?"none":"block"};
+  apply();
+})();
+function exportTgPdf(){
+  if(!(window.jspdf&&window.jspdf.jsPDF)){alert("PDF library load nahi hui. Internet check karke page refresh karein.");return}
+  const t=data.filter(u=>u.t).sort((a,b)=>(a.t.dl||"9999")<(b.t.dl||"9999")?-1:1);
+  if(!t.length){alert("Target list khali hai");return}
+  const doc=new window.jspdf.jsPDF({orientation:"landscape",unit:"pt",format:"a4"});
+  const cl=x=>String(x==null?"":x).replace(/[^\x00-\xFF]/g,"");
+  const cnt=st=>t.filter(u=>u.t.st===st).length;
+  doc.setFontSize(17);doc.setTextColor(30,30,60);doc.text("Target Universities - 2027 Application",40,40);
+  doc.setFontSize(10);doc.setTextColor(100);
+  doc.text("Date: "+new Date().toLocaleDateString()+"   |   Total: "+t.length+"   |   Planned: "+cnt("Planned")+"   Preparing: "+cnt("Preparing")+"   Applied: "+cnt("Applied")+"   Offer: "+cnt("Offer")+"   Rejected: "+cnt("Rejected"),40,58);
+  const body=t.map((u,i)=>{const dl=daysLeft(u.t.dl);return[i+1,cl(u.n),cl(locOf(u)),u.t.cat,cl(u.t.prog)||"-",u.t.dl?(u.t.dl+(dl!==null&&dl>=0?" ("+dl+"d)":"")):"-",u.t.st,(u.t.docs||[]).filter(Boolean).length+"/"+TG_DOCS.length,fixLink(u.t.link)?"Link":"-",cl(u.t.note)||"-"]});
+  doc.autoTable({startY:70,margin:{left:40,right:40,bottom:40},head:[["#","University","Location","Category","Program","Deadline","Status","Docs","Link","Notes"]],body:body,
+    styles:{fontSize:8.5,cellPadding:4,overflow:"linebreak",valign:"middle"},
+    headStyles:{fillColor:[91,75,219],textColor:255},
+    alternateRowStyles:{fillColor:[245,246,252]},
+    columnStyles:{0:{cellWidth:22},1:{cellWidth:165},2:{cellWidth:80},3:{cellWidth:48},4:{cellWidth:95},5:{cellWidth:92},6:{cellWidth:55},7:{cellWidth:35},8:{cellWidth:30}},
+    didParseCell:d=>{if(d.section==="body"&&d.column.index===6){const v=d.cell.raw;d.cell.styles.textColor=v==="Offer"?[22,163,74]:v==="Rejected"?[220,38,38]:v==="Applied"?[37,99,235]:[90,90,90];d.cell.styles.fontStyle="bold"}},
+    didDrawCell:d=>{if(d.section==="body"&&d.column.index===8){const l=fixLink(t[d.row.index].t.link);if(l)doc.link(d.cell.x,d.cell.y,d.cell.width,d.cell.height,{url:l})}}
+  });
+  const n=doc.internal.getNumberOfPages(),H=doc.internal.pageSize.getHeight();
+  for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(140);doc.text("Page "+i+" / "+n,40,H-20)}
+  doc.save("target-universities-2027-"+stamp()+".pdf");
+}
+document.getElementById("tgPdf").onclick=exportTgPdf;
 (function(){
 const g=id=>document.getElementById(id);
 const API="https://gmail.googleapis.com/gmail/v1/users/me/";
