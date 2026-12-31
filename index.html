@@ -198,6 +198,17 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 #apView .lg{padding:4px 0;color:var(--muted)}
 #apView .note{font-size:12.5px;color:var(--muted);border-left:3px solid #e08a1e;padding-left:10px;margin-top:10px}
 .mt{font-size:9.5px!important}.mt .ic{font-size:18px!important}
+
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:10px;box-shadow:var(--sh)}
+.seg button{flex:1;border:none;background:none;color:var(--muted);padding:10px;border-radius:11px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--grad);color:#fff}
+#wdBox input[type=text],#wdBox select,#wdBox textarea{width:100%;padding:11px 12px;font-size:15px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font-family:inherit;margin:0}
+#wdBox select{margin-bottom:10px;background:var(--card)}
+#wdBox .btn{padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:14px;cursor:pointer}
+#wdBox .btn.p{background:var(--grad);color:#fff;border-color:transparent;font-weight:600}
+#wdBox .gh{font-weight:700;font-size:14px;margin:14px 2px 6px}
+#wdBox .loc{cursor:pointer}
+#wdBox details{margin-top:10px;font-size:13px}#wdBox summary{cursor:pointer;color:var(--accent)}
 </style>
 </head>
 <body>
@@ -218,6 +229,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 <div class="mtabs"><button class="mt active" data-v="uni"><span class="ic">🎓</span>Unis</button><button class="mt" data-v="tg"><span class="ic">🎯</span>Targets</button><button class="mt" data-v="ap"><span class="ic">✅</span>Applied</button><button class="mt" data-v="prof"><span class="ic">👨‍🏫</span>Profs</button><button class="mt" data-v="em"><span class="ic">📧</span>Email</button><button class="mt" data-v="ai"><span class="ic">🔍</span>AI</button><button class="mt" data-v="pf"><span class="ic">👤</span>Profile</button></div>
 <input type="text" id="search" placeholder="🔍 Search university or professor...">
 <div id="uniView">
+<div class="seg"><button id="segCn" class="on">🇨🇳 China</button><button id="segWd">🌍 World</button></div>
+<div id="cnBox">
 <select id="cityFilter"></select>
 <div class="tabs">
 <button class="tab active" data-f="all">All</button>
@@ -232,6 +245,25 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 <button id="bulkBtn" style="width:100%;margin-top:8px;padding:12px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-size:15px;cursor:pointer">Add all</button></details>
 <div id="list"></div>
 <div class="tools"><button id="reset">Reset all</button><button id="delAll" style="color:#e5484d;border-color:#e5484d55">🗑️ Delete all</button><button onclick="exportData()">⬇ Backup</button><button onclick="document.getElementById('imp').click()">⬆ Restore</button><input type="file" id="imp" accept=".json" style="display:none" onchange="importData(this.files[0])"></div>
+</div>
+
+<div id="wdBox" style="display:none">
+<div class="card">
+<h2 style="font-size:16px;margin:0 0 10px">🌍 World Universities</h2>
+<input type="text" id="wdCountry" list="wdCl" placeholder="Country (jaise Malaysia, Turkey, Korea)" autocomplete="off">
+<datalist id="wdCl"></datalist>
+<input type="text" id="wdName" placeholder="University ka naam" style="margin-top:8px">
+<input type="text" id="wdCity" placeholder="City (optional)" style="margin-top:8px">
+<button class="btn p" id="wdAdd" style="width:100%;margin-top:8px">+ Add university</button>
+<details><summary>📋 Bulk add (aik country ki kai universities)</summary>
+<textarea id="wdBulk" rows="5" placeholder="Upar Country likhein, phir har line mein aik university. Optional: Name | City" style="margin-top:8px"></textarea>
+<button class="btn" id="wdBulkBtn" style="width:100%;margin-top:8px">Add all</button></details>
+<div class="md" style="font-size:12px;color:var(--muted);margin-top:8px">China ki list 🇨🇳 China tab mein hai. Yahan ki universities ko 🎯 Targets aur ✅ Applied mein bhi use kar sakte hain.</div>
+</div>
+<select id="wdFilter"></select>
+<div id="wdList"></div>
+<div class="tools"><button id="wdDelCountry" style="color:#e5484d;border-color:#e5484d55">🗑️ Selected country ki list delete</button></div>
+</div>
 </div>
 <div id="profView" style="display:none">
 <div class="pform">
@@ -454,14 +486,14 @@ render();
 }
 function esc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function stamp(){return new Date().toISOString().slice(0,10)}
-function rowsUni(){return data.map((u,i)=>{const pr=u.profs||[];return{"No":i+1,"University":u.n,"Location":locOf(u),"Status":u.d?"Complete":"Pending","Professors":pr.length,"Replies":pr.filter(p=>p.s==="Replied").length}})}
+function rowsUni(){return data.map((u,i)=>{const pr=u.profs||[];return{"No":i+1,"University":u.n,"Country":u.g?(u.c||""):"China","Location":locOf(u),"Status":u.d?"Complete":"Pending","Professors":pr.length,"Replies":pr.filter(p=>p.s==="Replied").length}})}
 function rowsProf(){const a=[];data.forEach(u=>(u.profs||[]).forEach(p=>a.push({"Professor":p.name||"","University":u.n,"Location":locOf(u),"Profile Link":fixLink(p.link),"Status":p.s||"Pending"})));return a}
 function exportExcel(){
 if(typeof XLSX==="undefined"){alert("Excel library load nahi hui. Internet check karke page refresh karein.");return}
 if(!data.length){alert("List khali hai");return}
 const wb=XLSX.utils.book_new();
 const w1=XLSX.utils.json_to_sheet(rowsUni());
-w1["!cols"]=[{wch:5},{wch:60},{wch:24},{wch:12},{wch:11},{wch:9}];
+w1["!cols"]=[{wch:5},{wch:60},{wch:14},{wch:24},{wch:12},{wch:11},{wch:9}];
 XLSX.utils.book_append_sheet(wb,w1,"Universities");
 const pr=rowsProf();
 const w2=XLSX.utils.json_to_sheet(pr.length?pr:[{"Professor":"","University":"","Location":"","Profile Link":"","Status":""}]);
@@ -507,10 +539,10 @@ function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==u
 function allProfs(){const a=[];data.forEach(u=>{u.profs=u.profs||[];u.profs.forEach((p,pi)=>a.push({u,p,pi}))});return a}
 function fillCity(){
 const sel=document.getElementById("cityFilter");
-const cities=[...new Set(data.map(cityOf).filter(Boolean))].sort();
+const cities=[...new Set(data.filter(u=>!u.g).map(cityOf).filter(Boolean))].sort();
 sel.innerHTML="";
 const o0=el("option",null,"📍 All locations");o0.value="";sel.appendChild(o0);
-cities.forEach(c=>{const o=el("option",null,c+" ("+data.filter(u=>cityOf(u)===c).length+")");o.value=c;sel.appendChild(o)});
+cities.forEach(c=>{const o=el("option",null,c+" ("+data.filter(u=>!u.g&&cityOf(u)===c).length+")");o.value=c;sel.appendChild(o)});
 sel.value=cities.includes(cityF)?cityF:"";cityF=sel.value;
 }
 function renderUni(q){
@@ -519,6 +551,7 @@ const list=document.getElementById("list");list.innerHTML="";
 let shown=0;
 data.forEach((u,i)=>{
 u.profs=u.profs||[];
+if(u.g)return;
 if(q&&!u.n.toLowerCase().includes(q)&&!locOf(u).toLowerCase().includes(q))return;
 if(cityF&&cityOf(u)!==cityF)return;
 if(filter==="pending"&&u.d)return;
@@ -585,16 +618,20 @@ document.getElementById("profView").style.display=view==="prof"?"block":"none";
 document.getElementById("aiView").style.display=view==="ai"?"block":"none";
 document.getElementById("emView").style.display=view==="em"?"block":"none";
 document.getElementById("tgView").style.display=view==="tg"?"block":"none";
+document.getElementById("cnBox").style.display=uMode==="cn"?"block":"none";
+document.getElementById("wdBox").style.display=uMode==="wd"?"block":"none";
+document.getElementById("segCn").className=uMode==="cn"?"on":"";document.getElementById("segWd").className=uMode==="wd"?"on":"";
+document.getElementById("segCn").textContent="🇨🇳 China ("+data.filter(u=>!u.g).length+")";document.getElementById("segWd").textContent="🌍 World ("+data.filter(u=>u.g).length+")";
 document.getElementById("pfView").style.display=view==="pf"?"block":"none";
 document.getElementById("apView").style.display=view==="ap"?"block":"none";
 document.getElementById("search").style.display=(view==="ai"||view==="em"||view==="pf")?"none":"block";
-document.querySelector(".stats").style.display=(view==="uni"||view==="prof")?"flex":"none";
+document.querySelector(".stats").style.display=((view==="uni"&&uMode==="cn")||view==="prof")?"flex":"none";
 document.querySelectorAll(".mt").forEach(b=>b.classList.toggle("active",b.dataset.v===view));
-document.getElementById("search").placeholder=view==="uni"?"🔍 Search university...":view==="tg"?"🔍 Search target university...":view==="ap"?"🔍 Search applied university...":"🔍 Search professor or university...";
-if(view==="uni")renderUni(q);else if(view==="prof")renderProf(q);else if(view==="tg")renderTg(q);else if(view==="pf")pfEnter();else if(view==="ap")renderAp(q);
+document.getElementById("search").placeholder=view==="uni"?(uMode==="wd"?"🔍 Search world university or country...":"🔍 Search university..."):view==="tg"?"🔍 Search target university...":view==="ap"?"🔍 Search applied university...":"🔍 Search professor or university...";
+if(view==="uni"){if(uMode==="wd")renderWd(q);else renderUni(q)}else if(view==="prof")renderProf(q);else if(view==="tg")renderTg(q);else if(view==="pf")pfEnter();else if(view==="ap")renderAp(q);
 const all=allProfs();
-const done=data.filter(x=>x.d).length;
-document.getElementById("sTotal").textContent=data.length;
+const done=data.filter(x=>x.d&&!x.g).length;
+document.getElementById("sTotal").textContent=data.filter(u=>!u.g).length;
 document.getElementById("sDone").textContent=done;
 document.getElementById("sLeft").textContent=all.length;
 document.getElementById("sReply").textContent=all.filter(x=>x.p.s==="Replied").length;
@@ -624,12 +661,13 @@ lines.forEach(n=>{if(!have.has(n.toLowerCase())){data.push({n,d:false,profs:[]})
 document.getElementById("bulk").value="";save();render();alert(add+" universities add hui ("+(lines.length-add)+" duplicate skip)");
 };
 document.getElementById("delAll").onclick=()=>{
-if(!data.length){alert("List pehle se khali hai");return}
-if(!confirm("Saari "+data.length+" universities (aur unke professors) delete hongi.\n\nPehle ek backup file download hogi. Continue?"))return;
+const cn=data.filter(u=>!u.g).length;
+if(!cn){alert("China ki list pehle se khali hai");return}
+if(!confirm("China ki saari "+cn+" universities (aur unke professors) delete hongi.\n\nPehle ek backup file download hogi. Continue?"))return;
 const t=prompt("Confirm karne ke liye DELETE likhein:");
 if(t===null||t.trim().toUpperCase()!=="DELETE"){alert("Cancel ho gaya, kuch delete nahi hua");return}
 exportData();
-data=[];save();render();
+data=data.filter(u=>u.g);save();render();
 };
 (function(){
 const CL=["moreover","furthermore","additionally","consequently","in conclusion","it is important to note","it is worth noting","in today's","in today’s","plays a crucial role","a testament to","delve","navigate the","landscape","on the other hand","on one hand","in summary","in the realm of","tapestry","pivotal","seamless","leverage","fostering","underscores","transformative","paramount","comprehensive","not only","as a result","thus,","hence,","therefore,","rapidly transforming","iske ilawa","lehaza","nateejatan","aakhir mein","khulasa yeh","financial landscape","risk mitigation","key stakeholders","holistic approach","sustainable growth","ever-evolving","dynamic world of finance","pivotal role","robust framework","regulatory frameworks","drive growth","streamline","ahem kirdar ada","mukhtasar yeh ke"];
@@ -1180,6 +1218,88 @@ document.getElementById("apImp").onclick=()=>{
 };
 document.getElementById("apPdf").onclick=exportApPdf;
 document.getElementById("apSort").onchange=render;
+let uMode="cn",wdF="";
+const WD_FLAG={"Australia":"🇦🇺","Austria":"🇦🇹","Belgium":"🇧🇪","Canada":"🇨🇦","China":"🇨🇳","Cyprus":"🇨🇾","Czech Republic":"🇨🇿","Denmark":"🇩🇰","Egypt":"🇪🇬","Finland":"🇫🇮","France":"🇫🇷","Germany":"🇩🇪","Hong Kong":"🇭🇰","Hungary":"🇭🇺","India":"🇮🇳","Indonesia":"🇮🇩","Ireland":"🇮🇪","Italy":"🇮🇹","Japan":"🇯🇵","Malaysia":"🇲🇾","Netherlands":"🇳🇱","New Zealand":"🇳🇿","Norway":"🇳🇴","Pakistan":"🇵🇰","Poland":"🇵🇱","Portugal":"🇵🇹","Qatar":"🇶🇦","Russia":"🇷🇺","Saudi Arabia":"🇸🇦","Singapore":"🇸🇬","South Korea":"🇰🇷","Spain":"🇪🇸","Sweden":"🇸🇪","Switzerland":"🇨🇭","Taiwan":"🇹🇼","Thailand":"🇹🇭","Turkey":"🇹🇷","UAE":"🇦🇪","UK":"🇬🇧","USA":"🇺🇸"};
+const WD_ALIAS={"korea":"South Korea","south korea":"South Korea","uk":"UK","united kingdom":"UK","england":"UK","usa":"USA","us":"USA","united states":"USA","america":"USA","uae":"UAE","dubai":"UAE","turkiye":"Turkey","hongkong":"Hong Kong","czech":"Czech Republic"};
+function wdFlag(c){return WD_FLAG[c]||"🌍"}
+function wdCanon(c){
+  c=(c||"").trim().replace(/\s+/g," ");if(!c)return"";
+  const l=c.toLowerCase();if(WD_ALIAS[l])return WD_ALIAS[l];
+  const hit=Object.keys(WD_FLAG).find(k=>k.toLowerCase()===l);if(hit)return hit;
+  const used=data.filter(u=>u.g&&u.c).map(u=>u.c).find(x=>x.toLowerCase()===l);if(used)return used;
+  return c.replace(/\b\w/g,m=>m.toUpperCase());
+}
+function wdCreate(country,name,city){
+  country=wdCanon(country);name=(name||"").trim();city=(city||"").trim();
+  if(!country){alert("Pehle country likhein");return false}
+  if(!name)return false;
+  if(data.some(u=>u.n.toLowerCase()===name.toLowerCase())){alert("Ye university pehle se list mein hai: "+name);return false}
+  data.push({n:name,d:false,profs:[],g:true,c:country,loc:(city?city+", ":"")+country});return true;
+}
+function renderWd(q){
+  const w=data.filter(u=>u.g);
+  const cl=document.getElementById("wdCl");cl.innerHTML="";
+  [...new Set(Object.keys(WD_FLAG).concat(w.map(u=>u.c).filter(Boolean)))].sort().forEach(c=>{const o=document.createElement("option");o.value=c;cl.appendChild(o)});
+  const used=[...new Set(w.map(u=>u.c||"Other"))].sort();
+  const sel=document.getElementById("wdFilter");sel.innerHTML="";
+  const o0=el("option",null,"🌍 All countries ("+w.length+")");o0.value="";sel.appendChild(o0);
+  used.forEach(c=>{const o=el("option",null,wdFlag(c)+" "+c+" ("+w.filter(u=>(u.c||"Other")===c).length+")");o.value=c;sel.appendChild(o)});
+  if(!used.includes(wdF))wdF="";sel.value=wdF;
+  const L=document.getElementById("wdList");L.innerHTML="";
+  const arr=w.filter(u=>(!wdF||(u.c||"Other")===wdF)&&(!q||(u.n+" "+(u.c||"")+" "+locOf(u)).toLowerCase().includes(q))).sort((a,b)=>(a.c||"").localeCompare(b.c||"")||a.n.localeCompare(b.n));
+  if(!arr.length){L.appendChild(el("div","empty",w.length?"Koi university nahi mili":"Abhi koi world university nahi. Upar se add karein."));return}
+  let cur=null;
+  arr.forEach(u=>{
+    u.profs=u.profs||[];
+    if(!wdF&&u.c!==cur){cur=u.c;L.appendChild(el("div","gh",wdFlag(u.c)+" "+(u.c||"Other")+" ("+w.filter(x=>x.c===u.c).length+")"))}
+    const div=el("div","item"+(u.d?" done":""));
+    const cb=el("input");cb.type="checkbox";cb.checked=u.d;cb.onchange=()=>{u.d=cb.checked;save();render()};
+    const wrap=el("div");wrap.style.flex="1";
+    const nm=el("span","name",u.n);nm.onclick=()=>{u.d=!u.d;save();render()};wrap.appendChild(nm);
+    const lc=el("div","loc","📍 "+(locOf(u)||"Add city"));
+    lc.onclick=()=>{
+      const cityNow=(locOf(u)||"").split(",")[0].trim()===u.c?"":(locOf(u)||"").split(",")[0].trim();
+      const c=prompt("City (khali chhodein to sirf country):",cityNow);
+      if(c===null)return;
+      u.loc=(c.trim()?c.trim()+", ":"")+(u.c||"");
+      const wb=prompt("Website link (optional):",u.web||"");if(wb!==null)u.web=wb.trim();
+      save();render();
+    };
+    wrap.appendChild(lc);
+    const bits=[];if(u.profs.length)bits.push("👨‍🏫 "+u.profs.length);if(u.t)bits.push("🎯 Target");if(u.ap)bits.push("✅ "+u.ap.st);
+    if(bits.length)wrap.appendChild(el("div","badge",bits.join(" · ")));
+    div.append(cb,wrap);
+    if(u.web){const a=el("a","exp","🔗");a.href=fixLink(u.web);a.target="_blank";a.rel="noopener noreferrer";a.style.cssText="display:flex;align-items:center;justify-content:center;text-decoration:none";div.appendChild(a)}
+    const star=el("button","exp",u.t?"🎯":"☆");star.title="Target 2027";
+    star.onclick=()=>{if(u.t){if(!confirm("Target 2027 list se hatayein?\n\n"+u.n))return;delete u.t}else u.t=newT();save();render()};
+    const del=el("button","del","🗑️");
+    del.onclick=()=>{if(confirm("Delete this university?\n\n"+u.n)){data.splice(data.indexOf(u),1);save();render()}};
+    div.append(star,del);L.appendChild(div);
+  });
+}
+document.getElementById("segCn").onclick=()=>{uMode="cn";document.getElementById("search").value="";render()};
+document.getElementById("segWd").onclick=()=>{uMode="wd";document.getElementById("search").value="";render()};
+document.getElementById("wdFilter").onchange=e=>{wdF=e.target.value;render()};
+document.getElementById("wdAdd").onclick=()=>{
+  if(wdCreate(document.getElementById("wdCountry").value,document.getElementById("wdName").value,document.getElementById("wdCity").value)){
+    document.getElementById("wdName").value="";document.getElementById("wdCity").value="";save();render();
+  }
+};
+document.getElementById("wdBulkBtn").onclick=()=>{
+  const c=document.getElementById("wdCountry").value;
+  if(!wdCanon(c)){alert("Pehle upar Country likhein");return}
+  const lines=document.getElementById("wdBulk").value.split("\n").map(x=>x.replace(/^[\s\-•*\d.)]+/,"").trim()).filter(Boolean);
+  let add=0;
+  lines.forEach(l=>{const pr=l.split("|");if(wdCreate(c,pr[0],pr[1]))add++});
+  document.getElementById("wdBulk").value="";save();render();
+  alert(add+" universities add hui ("+(lines.length-add)+" skip)");
+};
+document.getElementById("wdDelCountry").onclick=()=>{
+  if(!wdF){alert("Pehle upar se country chunein (All countries nahi)");return}
+  const n=data.filter(u=>u.g&&(u.c||"Other")===wdF).length;
+  if(!confirm(wdF+" ki saari "+n+" universities delete hongi. Pehle backup download hogi. Continue?"))return;
+  exportData();data=data.filter(u=>!(u.g&&(u.c||"Other")===wdF));wdF="";save();render();
+};
 (function(){
 const g=id=>document.getElementById(id);
 const API="https://gmail.googleapis.com/gmail/v1/users/me/";
