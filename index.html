@@ -209,6 +209,21 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 #wdBox .gh{font-weight:700;font-size:14px;margin:14px 2px 6px}
 #wdBox .loc{cursor:pointer}
 #wdBox details{margin-top:10px;font-size:13px}#wdBox summary{cursor:pointer;color:var(--accent)}
+
+.dtl{font-size:12px;color:var(--muted);margin-top:3px;word-break:break-word}
+.dtl b{color:var(--text);font-weight:600}
+#dtModal{position:fixed;inset:0;background:rgba(10,10,30,.55);z-index:100;display:none;align-items:flex-end;justify-content:center}
+#dtBox{background:var(--card);width:100%;max-width:720px;max-height:90vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+#dtBox h2{font-size:16px;margin:0 0 12px}
+#dtBox .dtg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#dtBox .dtf label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:2px}
+#dtBox .full{grid-column:1/-1}
+#dtBox input,#dtBox select,#dtBox textarea{width:100%;padding:10px;font-size:15px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-family:inherit;margin:0}
+#dtBox textarea{min-height:70px}
+#dtBox .acts{display:flex;gap:8px;margin-top:14px}
+#dtBox .acts button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px;cursor:pointer}
+#dtBox .acts .p{background:var(--grad);color:#fff;border-color:transparent;font-weight:600}
+.dtsel{width:100%;padding:11px 12px;font-size:15px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -232,6 +247,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 <div class="seg"><button id="segCn" class="on">🇨🇳 China</button><button id="segWd">🌍 World</button></div>
 <div id="cnBox">
 <select id="cityFilter"></select>
+<select id="dtF1" class="dtsel"><option value="">📅 Application: All</option><option value="open">🟢 Open now</option><option value="soon">⏳ Opening soon</option><option value="closed">🔴 Closed</option><option value="none">— Dates set nahi</option></select>
 <div class="tabs">
 <button class="tab active" data-f="all">All</button>
 <button class="tab" data-f="pending">Pending</button>
@@ -261,6 +277,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 <div class="md" style="font-size:12px;color:var(--muted);margin-top:8px">China ki list 🇨🇳 China tab mein hai. Yahan ki universities ko 🎯 Targets aur ✅ Applied mein bhi use kar sakte hain.</div>
 </div>
 <select id="wdFilter"></select>
+<select id="dtF2" class="dtsel"><option value="">📅 Application: All</option><option value="open">🟢 Open now</option><option value="soon">⏳ Opening soon</option><option value="closed">🔴 Closed</option><option value="none">— Dates set nahi</option></select>
 <div id="wdList"></div>
 <div class="tools"><button id="wdDelCountry" style="color:#e5484d;border-color:#e5484d55">🗑️ Selected country ki list delete</button></div>
 </div>
@@ -438,6 +455,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 <div id="apList"></div>
 </div>
 </div>
+<div id="dtModal"><div id="dtBox"></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -486,14 +504,14 @@ render();
 }
 function esc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function stamp(){return new Date().toISOString().slice(0,10)}
-function rowsUni(){return data.map((u,i)=>{const pr=u.profs||[];return{"No":i+1,"University":u.n,"Country":u.g?(u.c||""):"China","Location":locOf(u),"Status":u.d?"Complete":"Pending","Professors":pr.length,"Replies":pr.filter(p=>p.s==="Replied").length}})}
+function rowsUni(){return data.map((u,i)=>{const pr=u.profs||[];return{"No":i+1,"University":u.n,"Country":u.g?(u.c||""):"China","Location":locOf(u),"Status":u.d?"Complete":"Pending","Professors":pr.length,"Replies":pr.filter(p=>p.s==="Replied").length,"Program":(u.dt||{}).prog||"","Level":(u.dt||{}).level||"","Language":(u.dt||{}).lang||"","Opens":(u.dt||{}).open||"","Closes":(u.dt||{}).close||"","Tuition":(u.dt||{}).tuition||"","App fee":(u.dt||{}).fee||"","Scholarship":(u.dt||{}).sch||"","Requirements":(u.dt||{}).req||"","Apply link":fixLink((u.dt||{}).link),"Contact":(u.dt||{}).mail||"","Details notes":(u.dt||{}).note||""}})}
 function rowsProf(){const a=[];data.forEach(u=>(u.profs||[]).forEach(p=>a.push({"Professor":p.name||"","University":u.n,"Location":locOf(u),"Profile Link":fixLink(p.link),"Status":p.s||"Pending"})));return a}
 function exportExcel(){
 if(typeof XLSX==="undefined"){alert("Excel library load nahi hui. Internet check karke page refresh karein.");return}
 if(!data.length){alert("List khali hai");return}
 const wb=XLSX.utils.book_new();
 const w1=XLSX.utils.json_to_sheet(rowsUni());
-w1["!cols"]=[{wch:5},{wch:60},{wch:14},{wch:24},{wch:12},{wch:11},{wch:9}];
+w1["!cols"]=[{wch:5},{wch:60},{wch:14},{wch:24},{wch:12},{wch:11},{wch:9},{wch:28},{wch:10},{wch:14},{wch:12},{wch:12},{wch:16},{wch:12},{wch:20},{wch:30},{wch:40},{wch:28},{wch:40}];
 XLSX.utils.book_append_sheet(wb,w1,"Universities");
 const pr=rowsProf();
 const w2=XLSX.utils.json_to_sheet(pr.length?pr:[{"Professor":"","University":"","Location":"","Profile Link":"","Status":""}]);
@@ -554,6 +572,7 @@ u.profs=u.profs||[];
 if(u.g)return;
 if(q&&!u.n.toLowerCase().includes(q)&&!locOf(u).toLowerCase().includes(q))return;
 if(cityF&&cityOf(u)!==cityF)return;
+if(dtF&&dtState(u).k!==dtF)return;
 if(filter==="pending"&&u.d)return;
 if(filter==="done"&&!u.d)return;
 shown++;
@@ -567,12 +586,14 @@ nmWrap.appendChild(nm);
 const lc=el("div","loc","📍 "+(locOf(u)||"Add location"));
 lc.onclick=()=>{const v=prompt("Location (city, province):",locOf(u));if(v!==null){u.loc=v.trim();save();render()}};
 nmWrap.appendChild(lc);
+const dtx=dtLine(u);if(dtx)nmWrap.appendChild(dtLineEl(dtx));
 if(u.profs.length){const r=u.profs.filter(p=>p.s==="Replied").length;nmWrap.appendChild(el("div","badge","👨‍🏫 "+u.profs.length+" · ✅ "+r+" replied"))}
 const del=el("button","del","🗑️");
 del.onclick=()=>{if(confirm("Delete this university?\n\n"+u.n)){data.splice(i,1);save();render()}};
 const star=el("button","exp",u.t?"🎯":"☆");star.title="Target 2027";
-star.onclick=()=>{if(u.t){if(!confirm("Target 2027 list se hatayein?\n\n"+u.n))return;delete u.t}else u.t=newT();save();render()};
-div.append(cb,nmWrap,star,del);list.appendChild(div);
+star.onclick=()=>{if(u.t){if(!confirm("Target 2027 list se hatayein?\n\n"+u.n))return;delete u.t}else u.t=newT(u);save();render()};
+const dtb=el("button","exp","📋");dtb.title="Details";dtb.onclick=()=>openDetails(u);
+div.append(cb,nmWrap,dtb,star,del);list.appendChild(div);
 });
 if(!shown)list.innerHTML='<div class="empty">No university found</div>';
 }
@@ -620,6 +641,7 @@ document.getElementById("emView").style.display=view==="em"?"block":"none";
 document.getElementById("tgView").style.display=view==="tg"?"block":"none";
 document.getElementById("cnBox").style.display=uMode==="cn"?"block":"none";
 document.getElementById("wdBox").style.display=uMode==="wd"?"block":"none";
+document.getElementById("dtF1").value=dtF;document.getElementById("dtF2").value=dtF;
 document.getElementById("segCn").className=uMode==="cn"?"on":"";document.getElementById("segWd").className=uMode==="wd"?"on":"";
 document.getElementById("segCn").textContent="🇨🇳 China ("+data.filter(u=>!u.g).length+")";document.getElementById("segWd").textContent="🌍 World ("+data.filter(u=>u.g).length+")";
 document.getElementById("pfView").style.display=view==="pf"?"block":"none";
@@ -840,7 +862,7 @@ const TG_CAT=["Dream","Target","Safe"];
 const TG_DOCS=["Passport","Transcripts / Degree","Recommendation letters","Study plan / SOP","Scholarship form (CSC)","Fee / Medical"];
 const TG_CLS={Planned:"Pending",Preparing:"Sent",Applied:"Sent",Offer:"Replied",Rejected:"Noreply"};
 let tgF="all";
-function newT(){return{cat:"Target",st:"Planned",prog:"",dl:"",link:"",note:"",docs:TG_DOCS.map(()=>false)}}
+function newT(u){const d=(u&&u.dt)||{};return{cat:"Target",st:"Planned",prog:d.prog||"",dl:d.close||"",link:d.link||"",note:"",docs:TG_DOCS.map(()=>false)}}
 function rowsTg(){return data.filter(u=>u.t).map(u=>({"University":u.n,"Location":locOf(u),"Category":u.t.cat,"Program":u.t.prog,"Deadline":u.t.dl,"Status":u.t.st,"Docs ready":(u.t.docs||[]).filter(Boolean).length+"/"+TG_DOCS.length,"Link":fixLink(u.t.link),"Notes":u.t.note}))}
 function daysLeft(dl){if(!dl)return null;return Math.ceil((new Date(dl+"T23:59:59")-new Date())/864e5)}
 function renderTg(q){
@@ -873,14 +895,15 @@ function renderTg(q){
     if(dl!==null){const done=["Applied","Offer","Rejected"].includes(t.st);bw.appendChild(el("span","bd"+(done?"":dl<0?" r":dl<=14?" r":dl<=30?" o":""),dl<0?"Deadline guzar gayi":dl+" din baqi"))}
     const nd=t.docs.filter(Boolean).length;
     bw.appendChild(el("span","bd"+(nd===TG_DOCS.length?" g":""),"📄 "+nd+"/"+TG_DOCS.length+" docs"));
+    {const ds=dtState(u);if(ds.k!=="none")bw.appendChild(el("span","bd"+(ds.k==="open"?" g":ds.k==="closed"?" r":" o"),dtBadge(ds)))}
     box.appendChild(bw);
     const grid=el("div","tgg");
     grid.append(
       fld("Status",mkSel(TG_ST,t.st,v=>{t.st=v;save();render()})),
       fld("Category",mkSel(TG_CAT,t.cat,v=>{t.cat=v;save();render()})),
-      fld("Program (jaise MBA / Finance Master)",mkInp("text",t.prog,"Program",v=>{t.prog=v.trim();save();render()}),true),
-      fld("Deadline",mkInp("date",t.dl,"",v=>{t.dl=v;save();render()})),
-      fld("Application link",mkInp("text",t.link,"https://...",v=>{t.link=v.trim();save();render()})),
+      fld("Program (jaise MBA / Finance Master)",mkInp("text",t.prog,"Program",v=>{t.prog=v.trim();(u.dt=u.dt||{}).prog=t.prog;save();render()}),true),
+      fld("Deadline",mkInp("date",t.dl,"",v=>{t.dl=v;(u.dt=u.dt||{}).close=v;save();render()})),
+      fld("Application link",mkInp("text",t.link,"https://...",v=>{t.link=v.trim();(u.dt=u.dt||{}).link=t.link;save();render()})),
       fld("Notes",(()=>{const x=el("textarea");x.value=t.note||"";x.placeholder="Scholarship, requirements, contact...";x.onchange=()=>{t.note=x.value;save()};return x})(),true)
     );
     box.appendChild(grid);
@@ -892,6 +915,7 @@ function renderTg(q){
     if(lk){const a=el("a","btn sm","🔗 Apply link");a.href=lk;a.target="_blank";a.rel="noopener noreferrer";row.appendChild(a)}
     const mk2=el("button","btn sm",u.ap?"✔ Applied list mein":"✅ Mark applied");mk2.disabled=!!u.ap;
     mk2.onclick=()=>{if(!u.ap){u.ap=newAp(u);t.st="Applied";save();render()}};row.appendChild(mk2);
+    const dtb2=el("button","btn sm","📋 Details");dtb2.onclick=()=>openDetails(u);row.appendChild(dtb2);
     const rm=el("button","btn sm","Target se hatayein");
     rm.onclick=()=>{if(confirm("Target list se hatayein?\n\n"+u.n+"\n(University list mein rahegi)")){delete u.t;save();render()}};
     row.appendChild(rm);box.appendChild(row);
@@ -907,7 +931,7 @@ function tgCreate(name,loc){
   }
   if(!u){u={n:name,d:false,profs:[]};if(loc)u.loc=loc;data.push(u)}
   if(u.t){alert("Ye university pehle se target list mein hai");return false}
-  u.t=newT();save();return true;
+  u.t=newT(u);save();return true;
 }
 document.getElementById("tgAdd").onclick=()=>{
   const n=document.getElementById("tgName").value,l=document.getElementById("tgLoc").value.trim();
@@ -1080,7 +1104,7 @@ const AP_PRI={"Interview":0,"Offer":1,"Accepted":2,"Under review":3,"Submitted":
 const AP_T2={"Submitted":"Applied","Under review":"Applied","Interview":"Applied","Offer":"Offer","Accepted":"Offer","Rejected":"Rejected"};
 let apF="all",apOpen={};
 function todayISO(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function newAp(u){const t=u.t||{};return{st:"Submitted",date:todayISO(),prog:t.prog||"",link:t.link||"",aid:"",fee:"",paid:false,mail:"",iv:"",acc:"",sch:"Not decided",note:"",log:[{t:Date.now(),s:"Submitted"}]}}
+function newAp(u){const t=u.t||{},d=u.dt||{};return{st:"Submitted",date:todayISO(),prog:t.prog||d.prog||"",link:t.link||d.link||"",aid:"",fee:d.fee||"",paid:false,mail:d.mail||"",iv:"",acc:"",sch:"Not decided",note:"",log:[{t:Date.now(),s:"Submitted"}]}}
 function apUp(a){const l=a.log&&a.log.length?a.log[a.log.length-1].t:(Date.parse(a.date||"")||Date.now());return Math.floor((Date.now()-l)/864e5)}
 function apDaysTo(iso){if(!iso)return null;return Math.ceil((new Date(iso.length>10?iso:iso+"T23:59:59")-new Date())/864e5)}
 function apSync(u){if(u.t&&AP_T2[u.ap.st])u.t.st=AP_T2[u.ap.st]}
@@ -1183,6 +1207,7 @@ function renderAp(q){
     if(a.mail){const x=el("a","btn sm","✉️ Email");x.href="mailto:"+a.mail;row.appendChild(x)}
     if(a.iv){const x=el("button","btn sm","📅 Interview reminder");x.onclick=()=>icsDownload("Interview: "+u.n,a.iv,false);row.appendChild(x)}
     if(a.acc){const x=el("button","btn sm","📅 Accept deadline");x.onclick=()=>icsDownload("Offer accept deadline: "+u.n,a.acc,true);row.appendChild(x)}
+    const dtb3=el("button","btn sm","📋 Details");dtb3.onclick=()=>openDetails(u);row.appendChild(dtb3);
     const rm=el("button","btn sm","Hatayein");rm.onclick=()=>{if(confirm("Applied list se hatayein?\n\n"+u.n+"\n(University list mein rahegi)")){delete u.ap;save();render()}};
     row.appendChild(rm);box.appendChild(row);
     L.appendChild(box);
@@ -1246,7 +1271,7 @@ function renderWd(q){
   used.forEach(c=>{const o=el("option",null,wdFlag(c)+" "+c+" ("+w.filter(u=>(u.c||"Other")===c).length+")");o.value=c;sel.appendChild(o)});
   if(!used.includes(wdF))wdF="";sel.value=wdF;
   const L=document.getElementById("wdList");L.innerHTML="";
-  const arr=w.filter(u=>(!wdF||(u.c||"Other")===wdF)&&(!q||(u.n+" "+(u.c||"")+" "+locOf(u)).toLowerCase().includes(q))).sort((a,b)=>(a.c||"").localeCompare(b.c||"")||a.n.localeCompare(b.n));
+  const arr=w.filter(u=>(!wdF||(u.c||"Other")===wdF)&&(!dtF||dtState(u).k===dtF)&&(!q||(u.n+" "+(u.c||"")+" "+locOf(u)).toLowerCase().includes(q))).sort((a,b)=>(a.c||"").localeCompare(b.c||"")||a.n.localeCompare(b.n));
   if(!arr.length){L.appendChild(el("div","empty",w.length?"Koi university nahi mili":"Abhi koi world university nahi. Upar se add karein."));return}
   let cur=null;
   arr.forEach(u=>{
@@ -1266,15 +1291,17 @@ function renderWd(q){
       save();render();
     };
     wrap.appendChild(lc);
+const dtx=dtLine(u);if(dtx)wrap.appendChild(dtLineEl(dtx));
     const bits=[];if(u.profs.length)bits.push("👨‍🏫 "+u.profs.length);if(u.t)bits.push("🎯 Target");if(u.ap)bits.push("✅ "+u.ap.st);
     if(bits.length)wrap.appendChild(el("div","badge",bits.join(" · ")));
     div.append(cb,wrap);
     if(u.web){const a=el("a","exp","🔗");a.href=fixLink(u.web);a.target="_blank";a.rel="noopener noreferrer";a.style.cssText="display:flex;align-items:center;justify-content:center;text-decoration:none";div.appendChild(a)}
     const star=el("button","exp",u.t?"🎯":"☆");star.title="Target 2027";
-    star.onclick=()=>{if(u.t){if(!confirm("Target 2027 list se hatayein?\n\n"+u.n))return;delete u.t}else u.t=newT();save();render()};
+    star.onclick=()=>{if(u.t){if(!confirm("Target 2027 list se hatayein?\n\n"+u.n))return;delete u.t}else u.t=newT(u);save();render()};
     const del=el("button","del","🗑️");
     del.onclick=()=>{if(confirm("Delete this university?\n\n"+u.n)){data.splice(data.indexOf(u),1);save();render()}};
-    div.append(star,del);L.appendChild(div);
+    const dtb=el("button","exp","📋");dtb.title="Details";dtb.onclick=()=>openDetails(u);
+    div.append(dtb,star,del);L.appendChild(div);
   });
 }
 document.getElementById("segCn").onclick=()=>{uMode="cn";document.getElementById("search").value="";render()};
@@ -1300,6 +1327,71 @@ document.getElementById("wdDelCountry").onclick=()=>{
   if(!confirm(wdF+" ki saari "+n+" universities delete hongi. Pehle backup download hogi. Continue?"))return;
   exportData();data=data.filter(u=>!(u.g&&(u.c||"Other")===wdF));wdF="";save();render();
 };
+let dtF="";
+const DT_LEVEL=["Master","PhD","Bachelor","Other"],DT_LANG=["English","Chinese","English + Chinese","Other"],DT_SCH=["Unknown","CSC","University scholarship","Provincial scholarship","Multiple","None"];
+function dtFmt(iso){if(!iso)return"";return new Date(iso+"T00:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}
+function dtState(u){
+  const d=u.dt||{},o=d.open,c=d.close;
+  if(!o&&!c)return{k:"none"};
+  const t=todayISO();
+  if(o&&t<o)return{k:"soon",days:Math.ceil((new Date(o+"T00:00:00")-new Date())/864e5)};
+  if(c&&t>c)return{k:"closed"};
+  return{k:"open",days:c?Math.ceil((new Date(c+"T23:59:59")-new Date())/864e5):null};
+}
+function dtBadge(st){return st.k==="open"?"🟢 Open"+(st.days!==null?" · "+st.days+" din baqi":""):st.k==="soon"?"⏳ "+st.days+" din mein khulegi":"🔴 Closed"}
+function dtLine(u){
+  const d=u.dt;if(!d)return"";
+  const p=[];
+  if(d.open||d.close)p.push("📅 "+(dtFmt(d.open)||"?")+" → "+(dtFmt(d.close)||"?"));
+  if(d.prog)p.push("🎓 "+d.prog);
+  const m=[d.level,d.lang].filter(Boolean).join(" · ");if(m)p.push(m);
+  if(d.tuition)p.push("💰 "+d.tuition);
+  const st=dtState(u);if(st.k!=="none")p.push(dtBadge(st));
+  return p.join("  |  ");
+}
+function dtLineEl(t){const e=el("div","dtl",t);return e}
+function openDetails(u){
+  const m=document.getElementById("dtModal"),box=document.getElementById("dtBox");box.innerHTML="";
+  const d=Object.assign({level:"Master",lang:"English",sch:"Unknown"},u.dt||{});
+  const src=u.t||{},ap=u.ap||{};
+  if(!d.prog)d.prog=src.prog||ap.prog||"";
+  if(!d.close&&src.dl)d.close=src.dl;
+  if(!d.link)d.link=src.link||ap.link||"";
+  if(!d.mail&&ap.mail)d.mail=ap.mail;
+  if(!d.fee&&ap.fee)d.fee=ap.fee;
+  box.appendChild(el("h2",null,"📋 "+u.n));
+  const g=el("div","dtg");
+  const f=(lab,node,full)=>{const w=el("div","dtf"+(full?" full":""));w.append(el("label",null,lab),node);return w};
+  const inp=(type,k,ph)=>{const x=el("input");x.type=type;x.value=d[k]||"";x.placeholder=ph||"";x.oninput=()=>{d[k]=x.value};return x};
+  const sel=(k,opts)=>{const x=el("select");opts.forEach(o=>{const e=el("option",null,o);e.value=o;if(d[k]===o)e.selected=true;x.appendChild(e)});x.onchange=()=>{d[k]=x.value};return x};
+  const ta=el("textarea");ta.value=d.note||"";ta.placeholder="Important points, contact person, special requirements...";ta.oninput=()=>{d.note=ta.value};
+  g.append(
+    f("Program / Major",inp("text","prog","MBA / Finance / Accounting"),true),
+    f("Degree level",sel("level",DT_LEVEL)),f("Language",sel("lang",DT_LANG)),
+    f("Application opens",inp("date","open")),f("Application closes (deadline)",inp("date","close")),
+    f("Tuition / year",inp("text","tuition","e.g. 25,000 RMB")),f("Application fee",inp("text","fee","e.g. 800 RMB")),
+    f("Scholarship",sel("sch",DT_SCH),true),
+    f("Requirements (IELTS / HSK / CGPA)",inp("text","req","IELTS 6.0, CGPA 3.0"),true),
+    f("Apply link",inp("text","link","https://..."),true),
+    f("Contact email",inp("text","mail","admissions@..."),true),
+    f("Notes",ta,true)
+  );
+  box.appendChild(g);
+  const a=el("div","acts");
+  const cancel=el("button",null,"Cancel");cancel.onclick=()=>{m.style.display="none"};
+  const save_=el("button","p","💾 Save");
+  save_.onclick=()=>{
+    Object.keys(d).forEach(k=>{if(typeof d[k]==="string")d[k]=d[k].trim()});
+    u.dt=d;
+    if(u.t){if(d.prog)u.t.prog=d.prog;if(d.close)u.t.dl=d.close;if(d.link)u.t.link=d.link}
+    if(u.ap){if(!u.ap.prog&&d.prog)u.ap.prog=d.prog;if(!u.ap.link&&d.link)u.ap.link=d.link;if(!u.ap.mail&&d.mail)u.ap.mail=d.mail;if(!u.ap.fee&&d.fee)u.ap.fee=d.fee}
+    save();m.style.display="none";render();
+  };
+  a.append(cancel,save_);box.appendChild(a);
+  m.style.display="flex";
+}
+document.getElementById("dtModal").onclick=e=>{if(e.target.id==="dtModal")e.target.style.display="none"};
+["dtF1","dtF2"].forEach(id=>{document.getElementById(id).onchange=e=>{dtF=e.target.value;render()}});
 (function(){
 const g=id=>document.getElementById(id);
 const API="https://gmail.googleapis.com/gmail/v1/users/me/";
